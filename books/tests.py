@@ -82,3 +82,8 @@ class CatalogTests(TestCase):
         self.assertTrue(Wishlist.objects.filter(user=self.user, book=self.book_1).exists())
         self.client.post(reverse('books:toggle_wishlist', args=[self.book_1.id]))
         self.assertFalse(Wishlist.objects.filter(user=self.user, book=self.book_1).exists())
+
+        # ManyToManyField co_authors relationship
+        self.book_1.co_authors.add(self.author_b)
+        self.assertIn(self.author_b, self.book_1.co_authors.all())
+        self.assertIn(self.book_1, self.author_b.co_authored_books.all())

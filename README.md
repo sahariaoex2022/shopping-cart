@@ -48,6 +48,7 @@ erDiagram
 
     Category ||--o{ Book : categorizes
     Author ||--o{ Book : writes
+    Author }o--o{ Book : co_authors
     Book ||--o{ BookImage : has_gallery
     Book ||--o{ Review : receives
     Book ||--o{ Wishlist : wishlisted_in

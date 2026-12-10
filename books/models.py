@@ -74,6 +74,11 @@ class Book(models.Model):
         on_delete=models.CASCADE,
         related_name='books',
     )
+    co_authors = models.ManyToManyField(
+        Author,
+        blank=True,
+        related_name='co_authored_books',
+    )
     category = models.ForeignKey(
         Category,
         on_delete=models.SET_NULL,

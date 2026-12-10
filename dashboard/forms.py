@@ -64,6 +64,7 @@ class BookForm(StyledFormMixin, forms.ModelForm):
             'title',
             'slug',
             'author',
+            'co_authors',
             'category',
             'publisher',
             'edition',
