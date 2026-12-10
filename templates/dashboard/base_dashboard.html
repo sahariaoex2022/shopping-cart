@@ -4,35 +4,79 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Admin Dashboard — BookNest{% endblock %}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('site_theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Hind Siliguri', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        html.dark .bg-white { background-color: #1e293b !important; }
+        html.dark .bg-slate-50 { background-color: #0f172a !important; }
+        html.dark .border-slate-200, html.dark .border-slate-300 { border-color: #334155 !important; }
+        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
+        html.dark .text-slate-900, html.dark .text-slate-800 { color: #f1f5f9 !important; }
+        html.dark .text-slate-700, html.dark .text-slate-600 { color: #cbd5e1 !important; }
+        html.dark .hover\:bg-slate-50:hover { background-color: #334155 !important; }
+        html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+        html.dark select,
+        html.dark textarea {
+            background-color: #0f172a !important;
+            border-color: #475569 !important;
+            color: #f1f5f9 !important;
+        }
+    </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen font-sans antialiased">
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-gray-100 min-h-screen font-sans antialiased transition-colors">
     <div class="min-h-screen flex flex-col lg:flex-row">
         <!-- Sidebar -->
-        <aside class="lg:w-64 bg-slate-900 text-slate-200 flex flex-col shrink-0">
-            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <aside class="lg:w-64 bg-slate-900 dark:bg-slate-950 text-slate-200 flex flex-col shrink-0 border-r border-slate-800">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between gap-2">
                 <a href="{% url 'dashboard:home' %}" class="text-xl font-extrabold text-white">
-                    Book<span class="text-emerald-400">Nest</span> <span class="text-xs font-medium text-slate-400">Admin</span>
+                    Book<span class="text-emerald-400">Nest</span> <span class="text-xs font-medium text-slate-400" data-en="Admin" data-bn="অ্যাডমিন">Admin</span>
                 </a>
-                <a href="{% url 'books:home' %}" class="text-xs text-emerald-400 hover:underline lg:hidden">Storefront &rarr;</a>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" data-lang-toggle class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-100 border border-slate-700">
+                        <span data-lang-label>বাংলা</span>
+                    </button>
+                    <button type="button" data-theme-toggle class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-sm">
+                        <span data-theme-icon>🌙</span>
+                    </button>
+                </div>
             </div>
             <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto text-sm font-medium">
-                <a href="{% url 'dashboard:home' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if request.resolver_match.url_name == 'home' %}bg-emerald-600 text-white{% endif %}">Overview</a>
-                <a href="{% url 'dashboard:book_list' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if 'book' in request.resolver_match.url_name %}bg-emerald-600 text-white{% endif %}">Books</a>
-                <a href="{% url 'dashboard:category_list' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if 'category' in request.resolver_match.url_name %}bg-emerald-600 text-white{% endif %}">Categories</a>
-                <a href="{% url 'dashboard:author_list' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if 'author' in request.resolver_match.url_name %}bg-emerald-600 text-white{% endif %}">Authors</a>
-                <a href="{% url 'dashboard:order_list' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if 'order' in request.resolver_match.url_name %}bg-emerald-600 text-white{% endif %}">Orders</a>
-                <a href="{% url 'dashboard:coupon_list' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if 'coupon' in request.resolver_match.url_name %}bg-emerald-600 text-white{% endif %}">Coupons</a>
+                <a href="{% url 'dashboard:home' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if request.resolver_match.url_name == 'home' %}bg-emerald-600 text-white{% endif %}" data-en="Overview" data-bn="ওভারভিউ">Overview</a>
+                <a href="{% url 'dashboard:book_list' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if 'book' in request.resolver_match.url_name %}bg-emerald-600 text-white{% endif %}" data-en="Books" data-bn="বইসমূহ">Books</a>
+                <a href="{% url 'dashboard:category_list' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if 'category' in request.resolver_match.url_name %}bg-emerald-600 text-white{% endif %}" data-en="Categories" data-bn="ক্যাটাগরি">Categories</a>
+                <a href="{% url 'dashboard:author_list' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if 'author' in request.resolver_match.url_name %}bg-emerald-600 text-white{% endif %}" data-en="Authors" data-bn="লেখকবৃন্দ">Authors</a>
+                <a href="{% url 'dashboard:order_list' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if 'order' in request.resolver_match.url_name %}bg-emerald-600 text-white{% endif %}" data-en="Orders" data-bn="অর্ডারসমূহ">Orders</a>
+                <a href="{% url 'dashboard:coupon_list' %}" class="px-3.5 py-2.5 rounded-xl hover:bg-slate-800 whitespace-nowrap {% if 'coupon' in request.resolver_match.url_name %}bg-emerald-600 text-white{% endif %}" data-en="Coupons" data-bn="কুপন">Coupons</a>
                 <hr class="hidden lg:block my-2 border-slate-800">
-                <a href="{% url 'books:home' %}" class="hidden lg:block px-3.5 py-2.5 rounded-xl text-emerald-400 hover:bg-slate-800">View Storefront &rarr;</a>
+                <a href="{% url 'books:home' %}" class="hidden lg:block px-3.5 py-2.5 rounded-xl text-emerald-400 hover:bg-slate-800" data-en="View Storefront →" data-bn="ওয়েবসাইট দেখুন →">View Storefront &rarr;</a>
                 <a href="/admin/" class="hidden lg:block px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800">Django Admin</a>
             </nav>
             <div class="hidden lg:block mt-auto p-4 border-t border-slate-800 text-xs text-slate-400">
-                Signed in as <strong class="text-white">{{ user.username }}</strong>
+                <span data-en="Signed in as" data-bn="লগইন করা অ্যাকাউন্ট:">Signed in as</span> <strong class="text-white">{{ user.username }}</strong>
                 <form method="post" action="{% url 'accounts:logout' %}" class="mt-2">
                     {% csrf_token %}
-                    <button type="submit" class="text-rose-400 hover:underline font-semibold">Logout</button>
+                    <button type="submit" class="text-rose-400 hover:underline font-semibold" data-en="Logout" data-bn="লগআউট">Logout</button>
                 </form>
             </div>
         </aside>
@@ -43,9 +87,9 @@
                 <div class="mb-5 space-y-2">
                     {% for message in messages %}
                         <div class="rounded-xl border px-4 py-3 text-sm font-medium flex justify-between
-                            {% if 'error' in message.tags %}bg-red-50 border-red-200 text-red-800
-                            {% elif 'success' in message.tags %}bg-emerald-50 border-emerald-200 text-emerald-800
-                            {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+                            {% if 'error' in message.tags %}bg-red-50 dark:bg-red-950/60 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200
+                            {% elif 'success' in message.tags %}bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200
+                            {% else %}bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200{% endif %}">
                             <span>{{ message }}</span>
                             <button type="button" onclick="this.parentElement.remove()">&times;</button>
                         </div>
@@ -56,5 +100,59 @@
             {% block content %}{% endblock %}
         </main>
     </div>
+
+    <script>
+        (function () {
+            const LANG_KEY = 'site_lang';
+            const THEME_KEY = 'site_theme';
+
+            function applyTheme(theme) {
+                const isDark = theme === 'dark';
+                document.documentElement.classList.toggle('dark', isDark);
+                document.querySelectorAll('[data-theme-icon]').forEach((el) => {
+                    el.textContent = isDark ? '☀️' : '🌙';
+                });
+                try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+            }
+
+            function applyLanguage(lang) {
+                const activeLang = lang === 'bn' ? 'bn' : 'en';
+                document.documentElement.setAttribute('lang', activeLang);
+                document.querySelectorAll('[data-bn][data-en]').forEach((el) => {
+                    const val = el.getAttribute(activeLang === 'bn' ? 'data-bn' : 'data-en');
+                    if (val !== null) el.textContent = val;
+                });
+                document.querySelectorAll('[data-bn-placeholder][data-en-placeholder]').forEach((el) => {
+                    const ph = el.getAttribute(activeLang === 'bn' ? 'data-bn-placeholder' : 'data-en-placeholder');
+                    if (ph !== null) el.setAttribute('placeholder', ph);
+                });
+                document.querySelectorAll('[data-lang-label]').forEach((el) => {
+                    el.textContent = activeLang === 'bn' ? 'English' : 'বাংলা';
+                });
+                try { localStorage.setItem(LANG_KEY, activeLang); } catch (e) {}
+            }
+
+            let savedTheme = 'light';
+            let savedLang = 'en';
+            try {
+                savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+                savedLang = localStorage.getItem(LANG_KEY) || 'en';
+            } catch (e) {}
+            applyTheme(savedTheme);
+            applyLanguage(savedLang);
+
+            document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+                });
+            });
+            document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('lang') === 'bn' ? 'bn' : 'en';
+                    applyLanguage(current === 'bn' ? 'en' : 'bn');
+                });
+            });
+        })();
+    </script>
 </body>
 </html>

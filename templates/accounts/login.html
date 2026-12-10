@@ -2,36 +2,37 @@
 {% block title %}Sign In — BookNest{% endblock %}
 
 {% block content %}
-<div class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-7 sm:p-8">
-    <h1 class="text-2xl font-extrabold font-serif text-slate-900">Welcome Back</h1>
-    <p class="text-sm text-slate-500 mt-1">Sign in to access your cart, wishlist, and orders.</p>
+<div class="max-w-md mx-auto bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm p-7 sm:p-8">
+    <h1 class="text-2xl font-extrabold font-serif text-slate-900 dark:text-gray-100" data-en="Welcome Back" data-bn="স্বাগতম">Welcome Back</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-en="Sign in to access your cart, wishlist, and orders." data-bn="আপনার কার্ট, পছন্দের তালিকা এবং অর্ডার দেখতে লগইন করুন।">Sign in to access your cart, wishlist, and orders.</p>
 
     <form method="post" class="mt-6 space-y-4">
         {% csrf_token %}
         {% if form.non_field_errors %}
-            <div class="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+            <div class="rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 p-3 text-xs text-red-700 dark:text-red-300">
                 {{ form.non_field_errors.0 }}
             </div>
         {% endif %}
         <div>
-            <label for="id_username" class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+            <label for="id_username" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Username" data-bn="ইউজারনেম">Username</label>
             {{ form.username }}
         </div>
         <div>
             <div class="flex items-center justify-between mb-1">
-                <label for="id_password" class="block text-xs font-semibold text-slate-700">Password</label>
-                <a href="{% url 'accounts:password_reset' %}" class="text-xs font-semibold text-emerald-700 hover:underline">Forgot password?</a>
+                <label for="id_password" class="block text-xs font-semibold text-slate-700 dark:text-slate-300" data-en="Password" data-bn="পাসওয়ার্ড">Password</label>
+                <a href="{% url 'accounts:password_reset' %}" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline" data-en="Forgot password?" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot password?</a>
             </div>
             {{ form.password }}
         </div>
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition" data-en="Sign In" data-bn="লগইন করুন">
             Sign In
         </button>
     </form>
 
-    <p class="mt-6 text-center text-sm text-slate-600">
-        New to BookNest? <a href="{% url 'accounts:register' %}" class="font-bold text-emerald-700 hover:underline">Create an account</a>
+    <p class="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+        <span data-en="New to BookNest?" data-bn="বুকনেস্টে নতুন?">New to BookNest?</span>
+        <a href="{% url 'accounts:register' %}" class="font-bold text-emerald-700 dark:text-emerald-400 hover:underline" data-en="Create an account" data-bn="নতুন অ্যাকাউন্ট তৈরি করুন">Create an account</a>
     </p>
 </div>
 {% endblock %}

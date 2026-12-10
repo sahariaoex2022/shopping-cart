@@ -6,24 +6,26 @@
 {% block content %}
 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
     <div>
-        <a href="{% url 'orders:my_orders' %}" class="text-xs font-semibold text-emerald-700 hover:underline">&larr; Back to My Orders</a>
-        <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900 mt-1">Order {{ order.order_number }}</h1>
-        <p class="text-xs text-slate-500 mt-1">Placed on {{ order.created_at|date:"F d, Y \a\t h:i A" }}</p>
+        <a href="{% url 'orders:my_orders' %}" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline" data-en="← Back to My Orders" data-bn="← আমার অর্ডারে ফিরে যান">&larr; Back to My Orders</a>
+        <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900 dark:text-gray-100 mt-1">
+            <span data-en="Order" data-bn="অর্ডার">Order</span> {{ order.order_number }}
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ order.created_at|date:"F d, Y \a\t h:i A" }}</p>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-        <a href="{% url 'orders:order_invoice' order.order_number %}" target="_blank" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700">
+        <a href="{% url 'orders:order_invoice' order.order_number %}" target="_blank" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-gray-100" data-en="Print / PDF Invoice" data-bn="ইনভয়েস প্রিন্ট / PDF">
             Print / PDF Invoice
         </a>
         {% if order.payment_method == 'SSLCOMMERZ' and order.payment_status != 'PAID' and order.status != 'CANCELLED' %}
-            <a href="{% url 'payments:initiate' order.order_number %}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+            <a href="{% url 'payments:initiate' order.order_number %}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold" data-en="Complete SSLCommerz Payment →" data-bn="SSLCommerz পেমেন্ট সম্পন্ন করুন →">
                 Complete SSLCommerz Payment &rarr;
             </a>
         {% endif %}
         {% if order.can_cancel %}
             <form method="post" action="{% url 'orders:cancel_order' order.order_number %}" onsubmit="return confirm('Are you sure you want to cancel this order?');">
                 {% csrf_token %}
-                <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs font-bold">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 hover:bg-red-100 text-red-700 dark:text-red-300 text-xs font-bold" data-en="Cancel Order" data-bn="অর্ডার বাতিল করুন">
                     Cancel Order
                 </button>
             </form>
@@ -33,81 +35,81 @@
 
 <!-- Status Cards -->
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-    <div class="bg-white rounded-2xl border border-slate-200 p-4">
-        <span class="text-xs text-slate-400 font-semibold uppercase">Order Status</span>
-        <div class="mt-1 text-lg font-extrabold text-slate-900">{{ order.get_status_display }}</div>
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-4">
+        <span class="text-xs text-slate-400 font-semibold uppercase" data-en="Order Status" data-bn="অর্ডারের অবস্থা">Order Status</span>
+        <div class="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">{{ order.get_status_display }}</div>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-4">
-        <span class="text-xs text-slate-400 font-semibold uppercase">Payment Status</span>
-        <div class="mt-1 text-lg font-extrabold {% if order.payment_status == 'PAID' %}text-emerald-700{% elif order.payment_status == 'FAILED' %}text-red-600{% else %}text-amber-600{% endif %}">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-4">
+        <span class="text-xs text-slate-400 font-semibold uppercase" data-en="Payment Status" data-bn="পেমেন্ট অবস্থা">Payment Status</span>
+        <div class="mt-1 text-lg font-extrabold {% if order.payment_status == 'PAID' %}text-emerald-700 dark:text-emerald-400{% elif order.payment_status == 'FAILED' %}text-red-600 dark:text-red-400{% else %}text-amber-600 dark:text-amber-400{% endif %}">
             {{ order.get_payment_status_display }}
         </div>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-4">
-        <span class="text-xs text-slate-400 font-semibold uppercase">Payment Method</span>
-        <div class="mt-1 text-sm font-bold text-slate-900">{{ order.get_payment_method_display }}</div>
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-4">
+        <span class="text-xs text-slate-400 font-semibold uppercase" data-en="Payment Method" data-bn="পেমেন্ট মাধ্যম">Payment Method</span>
+        <div class="mt-1 text-sm font-bold text-slate-900 dark:text-gray-100">{{ order.get_payment_method_display }}</div>
         {% if latest_payment %}
-            <div class="text-xs text-slate-500 mt-0.5">TXN: <code class="font-mono">{{ latest_payment.transaction_id }}</code></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">TXN: <code class="font-mono">{{ latest_payment.transaction_id }}</code></div>
         {% endif %}
     </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
     <!-- Items -->
-    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200">
-            <h2 class="font-bold text-slate-900">Ordered Books</h2>
+    <div class="lg:col-span-8 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-gray-700">
+            <h2 class="font-bold text-slate-900 dark:text-gray-100" data-en="Ordered Books" data-bn="অর্ডারকৃত বইসমূহ">Ordered Books</h2>
         </div>
-        <div class="divide-y divide-slate-100">
+        <div class="divide-y divide-slate-100 dark:divide-gray-700">
             {% for item in order.items.all %}
                 <div class="p-4 sm:p-5 flex items-center justify-between gap-4">
                     <div>
-                        <div class="font-bold text-slate-900">{{ item.book_title }}</div>
-                        <div class="text-xs text-slate-500">{{ item.book_author }} &middot; {{ item.unit_price|taka }} &times; {{ item.quantity }}</div>
+                        <div class="font-bold text-slate-900 dark:text-gray-100">{{ item.book_title }}</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400">{{ item.book_author }} &middot; {{ item.unit_price|taka }} &times; {{ item.quantity }}</div>
                     </div>
-                    <strong class="text-slate-900">{{ item.subtotal|taka }}</strong>
+                    <strong class="text-slate-900 dark:text-white">{{ item.subtotal|taka }}</strong>
                 </div>
             {% endfor %}
         </div>
-        <div class="p-5 bg-slate-50 border-t border-slate-200 space-y-2 text-sm">
-            <div class="flex justify-between text-slate-600"><span>Subtotal</span><strong>{{ order.subtotal|taka }}</strong></div>
+        <div class="p-5 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-gray-700 space-y-2 text-sm">
+            <div class="flex justify-between text-slate-600 dark:text-slate-300"><span data-en="Subtotal" data-bn="উপ-মোট">Subtotal</span><strong>{{ order.subtotal|taka }}</strong></div>
             {% if order.discount_amount > 0 %}
-                <div class="flex justify-between text-emerald-700"><span>Discount</span><strong>-{{ order.discount_amount|taka }}</strong></div>
+                <div class="flex justify-between text-emerald-700 dark:text-emerald-400"><span data-en="Discount" data-bn="ছাড়">Discount</span><strong>-{{ order.discount_amount|taka }}</strong></div>
             {% endif %}
-            <div class="flex justify-between text-slate-600"><span>Delivery Charge</span><strong>{% if order.delivery_charge == 0 %}Free{% else %}{{ order.delivery_charge|taka }}{% endif %}</strong></div>
-            <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
-                <span>Grand Total</span>
-                <span class="text-emerald-700">{{ order.total_amount|taka }}</span>
+            <div class="flex justify-between text-slate-600 dark:text-slate-300"><span data-en="Delivery Charge" data-bn="ডেলিভারি চার্জ">Delivery Charge</span><strong>{% if order.delivery_charge == 0 %}Free{% else %}{{ order.delivery_charge|taka }}{% endif %}</strong></div>
+            <div class="flex justify-between text-base font-extrabold text-slate-900 dark:text-white pt-2 border-t border-slate-200 dark:border-gray-700">
+                <span data-en="Grand Total" data-bn="সর্বমোট">Grand Total</span>
+                <span class="text-emerald-700 dark:text-emerald-400">{{ order.total_amount|taka }}</span>
             </div>
         </div>
     </div>
 
     <!-- Shipping & Payment Metadata -->
     <div class="lg:col-span-4 space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-sm space-y-2">
-            <h2 class="font-bold text-slate-900 mb-2">Delivery Details</h2>
-            <div><span class="text-slate-400">Recipient:</span> <strong class="text-slate-800">{{ order.customer_name }}</strong></div>
-            <div><span class="text-slate-400">Email:</span> {{ order.email }}</div>
-            <div><span class="text-slate-400">Phone:</span> {{ order.phone }}</div>
-            <div><span class="text-slate-400">District:</span> {{ order.district }}</div>
-            <div><span class="text-slate-400">Address:</span> {{ order.shipping_address }}</div>
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-5 shadow-sm text-sm space-y-2">
+            <h2 class="font-bold text-slate-900 dark:text-gray-100 mb-2" data-en="Delivery Details" data-bn="ডেলিভারি বিবরণ">Delivery Details</h2>
+            <div><span class="text-slate-400" data-en="Recipient:" data-bn="প্রাপক:">Recipient:</span> <strong class="text-slate-800 dark:text-gray-100">{{ order.customer_name }}</strong></div>
+            <div><span class="text-slate-400" data-en="Email:" data-bn="ইমেইল:">Email:</span> {{ order.email }}</div>
+            <div><span class="text-slate-400" data-en="Phone:" data-bn="ফোন:">Phone:</span> {{ order.phone }}</div>
+            <div><span class="text-slate-400" data-en="District:" data-bn="জেলা:">District:</span> {{ order.district }}</div>
+            <div><span class="text-slate-400" data-en="Address:" data-bn="ঠিকানা:">Address:</span> {{ order.shipping_address }}</div>
             {% if order.order_notes %}
-                <div class="pt-2 border-t border-slate-100"><span class="text-slate-400">Notes:</span> {{ order.order_notes }}</div>
+                <div class="pt-2 border-t border-slate-100 dark:border-gray-700"><span class="text-slate-400" data-en="Notes:" data-bn="নোট:">Notes:</span> {{ order.order_notes }}</div>
             {% endif %}
         </div>
 
         {% if latest_payment %}
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm text-xs space-y-2">
-                <h2 class="text-sm font-bold text-slate-900 mb-2">Payment Record</h2>
-                <div><span class="text-slate-400">Gateway:</span> <strong>{{ latest_payment.get_gateway_display }}</strong></div>
-                <div><span class="text-slate-400">Transaction ID:</span> <code class="font-mono text-slate-800">{{ latest_payment.transaction_id }}</code></div>
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-5 shadow-sm text-xs space-y-2">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-gray-100 mb-2" data-en="Payment Record" data-bn="পেমেন্ট রেকর্ড">Payment Record</h2>
+                <div><span class="text-slate-400" data-en="Gateway:" data-bn="গেটওয়ে:">Gateway:</span> <strong>{{ latest_payment.get_gateway_display }}</strong></div>
+                <div><span class="text-slate-400" data-en="Transaction ID:" data-bn="ট্রানজেকশন আইডি:">Transaction ID:</span> <code class="font-mono text-slate-800 dark:text-gray-100">{{ latest_payment.transaction_id }}</code></div>
                 {% if latest_payment.val_id %}
-                    <div><span class="text-slate-400">Validation ID:</span> <code class="font-mono text-slate-800 break-all">{{ latest_payment.val_id }}</code></div>
+                    <div><span class="text-slate-400" data-en="Validation ID:" data-bn="ভ্যালিডেশন আইডি:">Validation ID:</span> <code class="font-mono text-slate-800 dark:text-gray-100 break-all">{{ latest_payment.val_id }}</code></div>
                 {% endif %}
                 {% if latest_payment.card_type %}
-                    <div><span class="text-slate-400">Channel:</span> {{ latest_payment.card_type }}</div>
+                    <div><span class="text-slate-400" data-en="Channel:" data-bn="মাধ্যম:">Channel:</span> {{ latest_payment.card_type }}</div>
                 {% endif %}
-                <div><span class="text-slate-400">Status:</span> <strong>{{ latest_payment.get_status_display }}</strong></div>
+                <div><span class="text-slate-400" data-en="Status:" data-bn="অবস্থা:">Status:</span> <strong>{{ latest_payment.get_status_display }}</strong></div>
             </div>
         {% endif %}
     </div>

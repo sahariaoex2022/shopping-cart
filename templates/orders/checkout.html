@@ -5,14 +5,14 @@
 
 {% block content %}
 <div class="mb-6">
-    <nav class="text-xs text-slate-500 mb-1 flex items-center gap-1.5">
-        <a href="{% url 'books:home' %}" class="hover:text-emerald-600">Home</a>
+    <nav class="text-xs text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1.5">
+        <a href="{% url 'books:home' %}" class="hover:text-emerald-600" data-en="Home" data-bn="হোম">Home</a>
         <span>&rsaquo;</span>
-        <a href="{% url 'cart:cart_detail' %}" class="hover:text-emerald-600">Cart</a>
+        <a href="{% url 'cart:cart_detail' %}" class="hover:text-emerald-600" data-en="Cart" data-bn="কার্ট">Cart</a>
         <span>&rsaquo;</span>
-        <span class="text-slate-700 font-medium">Checkout</span>
+        <span class="text-slate-700 dark:text-slate-200 font-medium" data-en="Checkout" data-bn="চেকআউট">Checkout</span>
     </nav>
-    <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900">Secure Checkout</h1>
+    <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900 dark:text-gray-100" data-en="Secure Checkout" data-bn="নিরাপদ চেকআউট">Secure Checkout</h1>
 </div>
 
 <form method="post" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -21,91 +21,94 @@
     <!-- Left: Customer & Shipping Form -->
     <div class="lg:col-span-7 space-y-6">
         {% if saved_addresses %}
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                <h2 class="text-sm font-bold text-slate-900 mb-3">Quick Fill from Saved Addresses</h2>
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-5 shadow-sm">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-gray-100 mb-3" data-en="Quick Fill from Saved Addresses" data-bn="সংরক্ষিত ঠিকানা থেকে পূরণ করুন">Quick Fill from Saved Addresses</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {% for addr in saved_addresses %}
                         <button
                             type="button"
                             onclick="fillAddress('{{ addr.full_name|escapejs }}', '{{ addr.email|escapejs }}', '{{ addr.phone|escapejs }}', '{{ addr.district|escapejs }}', '{{ addr.address_line|escapejs }}')"
-                            class="text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition text-xs"
+                            class="text-left p-3 rounded-xl border border-slate-200 dark:border-gray-700 hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-slate-700 transition text-xs"
                         >
-                            <div class="font-bold text-slate-900">{{ addr.label }} {% if addr.is_default %}<span class="text-emerald-600">(Default)</span>{% endif %}</div>
-                            <div class="text-slate-600 mt-0.5">{{ addr.full_name }} &middot; {{ addr.phone }}</div>
-                            <div class="text-slate-500 truncate">{{ addr.address_line }}, {{ addr.district }}</div>
+                            <div class="font-bold text-slate-900 dark:text-gray-100">{{ addr.label }} {% if addr.is_default %}<span class="text-emerald-600 dark:text-emerald-400">(Default)</span>{% endif %}</div>
+                            <div class="text-slate-600 dark:text-slate-300 mt-0.5">{{ addr.full_name }} &middot; {{ addr.phone }}</div>
+                            <div class="text-slate-500 dark:text-slate-400 truncate">{{ addr.address_line }}, {{ addr.district }}</div>
                         </button>
                     {% endfor %}
                 </div>
             </div>
         {% endif %}
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h2 class="text-lg font-bold text-slate-900">Shipping Information</h2>
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-sm space-y-4">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-gray-100" data-en="Shipping Information" data-bn="ডেলিভারি তথ্য">Shipping Information</h2>
 
             {% if form.errors %}
-                <div class="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+                <div class="rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 p-3 text-xs text-red-700 dark:text-red-300" data-en="Please review the highlighted fields below." data-bn="অনুগ্রহ করে নিচের ঘরগুলো সঠিকভাবে পূরণ করুন।">
                     Please review the highlighted fields below.
                 </div>
             {% endif %}
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Full Name *" data-bn="পূর্ণ নাম *">Full Name *</label>
                     {{ form.customer_name }}
-                    {% if form.customer_name.errors %}<p class="text-xs text-red-600 mt-1">{{ form.customer_name.errors.0 }}</p>{% endif %}
+                    {% if form.customer_name.errors %}<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ form.customer_name.errors.0 }}</p>{% endif %}
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Email Address *" data-bn="ইমেইল ঠিকানা *">Email Address *</label>
                     {{ form.email }}
-                    {% if form.email.errors %}<p class="text-xs text-red-600 mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+                    {% if form.email.errors %}<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ form.email.errors.0 }}</p>{% endif %}
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Phone Number *" data-bn="মোবাইল নম্বর *">Phone Number *</label>
                     {{ form.phone }}
-                    {% if form.phone.errors %}<p class="text-xs text-red-600 mt-1">{{ form.phone.errors.0 }}</p>{% endif %}
+                    {% if form.phone.errors %}<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ form.phone.errors.0 }}</p>{% endif %}
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">District / City *</label>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="District / City *" data-bn="জেলা / শহর *">District / City *</label>
                     {{ form.district }}
-                    <p class="text-[11px] text-slate-500 mt-1">Inside Dhaka: ৳ {{ inside_dhaka_fee }} &middot; Outside Dhaka: ৳ {{ outside_dhaka_fee }}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                        <span data-en="Inside Dhaka:" data-bn="ঢাকার ভেতরে:">Inside Dhaka:</span> ৳ {{ inside_dhaka_fee }} &middot;
+                        <span data-en="Outside Dhaka:" data-bn="ঢাকার বাইরে:">Outside Dhaka:</span> ৳ {{ outside_dhaka_fee }}
+                    </p>
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Full Shipping Address *</label>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Full Shipping Address *" data-bn="সম্পূর্ণ ডেলিভারি ঠিকানা *">Full Shipping Address *</label>
                 {{ form.shipping_address }}
-                {% if form.shipping_address.errors %}<p class="text-xs text-red-600 mt-1">{{ form.shipping_address.errors.0 }}</p>{% endif %}
+                {% if form.shipping_address.errors %}<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ form.shipping_address.errors.0 }}</p>{% endif %}
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Order Notes (Optional)</label>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Order Notes (Optional)" data-bn="অর্ডার নোট (ঐচ্ছিক)">Order Notes (Optional)</label>
                 {{ form.order_notes }}
             </div>
 
-            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer pt-1">
+            <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer pt-1">
                 {{ form.save_address }}
-                <span>Save this shipping address to my account</span>
+                <span data-en="Save this shipping address to my account" data-bn="এই ঠিকানা আমার অ্যাকাউন্টে সংরক্ষণ করুন">Save this shipping address to my account</span>
             </label>
         </div>
 
         <!-- Payment Method -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h2 class="text-lg font-bold text-slate-900">Payment Method</h2>
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-sm space-y-4">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-gray-100" data-en="Payment Method" data-bn="পেমেন্ট মাধ্যম">Payment Method</h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 cursor-pointer transition">
+                <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 dark:border-gray-700 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 dark:has-[:checked]:bg-emerald-950/40 cursor-pointer transition">
                     <input type="radio" name="payment_method" value="SSLCOMMERZ" {% if form.payment_method.value == 'SSLCOMMERZ' or not form.payment_method.value %}checked{% endif %} class="mt-1 text-emerald-600 focus:ring-emerald-500">
                     <div>
-                        <span class="block text-sm font-bold text-slate-900">SSLCommerz Online Pay</span>
-                        <span class="block text-xs text-slate-500 mt-0.5">Visa, MasterCard, bKash, Nagad, Rocket &amp; Internet Banking (Sandbox)</span>
+                        <span class="block text-sm font-bold text-slate-900 dark:text-gray-100" data-en="SSLCommerz Online Pay" data-bn="SSLCommerz অনলাইন পেমেন্ট">SSLCommerz Online Pay</span>
+                        <span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-en="Visa, MasterCard, bKash, Nagad, Rocket & Internet Banking (Sandbox)" data-bn="ভিসা, মাস্টারকার্ড, বিকাশ, নগদ, রকেট ও ইন্টারনেট ব্যাংকিং">Visa, MasterCard, bKash, Nagad, Rocket &amp; Internet Banking (Sandbox)</span>
                     </div>
                 </label>
 
-                <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 cursor-pointer transition">
+                <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 dark:border-gray-700 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 dark:has-[:checked]:bg-emerald-950/40 cursor-pointer transition">
                     <input type="radio" name="payment_method" value="COD" {% if form.payment_method.value == 'COD' %}checked{% endif %} class="mt-1 text-emerald-600 focus:ring-emerald-500">
                     <div>
-                        <span class="block text-sm font-bold text-slate-900">Cash on Delivery</span>
-                        <span class="block text-xs text-slate-500 mt-0.5">Pay with cash when your books arrive at your doorstep.</span>
+                        <span class="block text-sm font-bold text-slate-900 dark:text-gray-100" data-en="Cash on Delivery" data-bn="ক্যাশ অন ডেলিভারি">Cash on Delivery</span>
+                        <span class="block text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-en="Pay with cash when your books arrive at your doorstep." data-bn="বই হাতে পেয়ে নগদ টাকা পরিশোধ করুন।">Pay with cash when your books arrive at your doorstep.</span>
                     </div>
                 </label>
             </div>
@@ -113,52 +116,52 @@
     </div>
 
     <!-- Right: Order Summary -->
-    <aside class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm sticky top-24">
-        <h2 class="text-lg font-bold text-slate-900 mb-4">Order Summary</h2>
+    <aside class="lg:col-span-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-6 shadow-sm sticky top-24">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-gray-100 mb-4" data-en="Order Summary" data-bn="অর্ডার বিবরণী">Order Summary</h2>
 
-        <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto pr-1 mb-4">
+        <div class="divide-y divide-slate-100 dark:divide-gray-700 max-h-72 overflow-y-auto pr-1 mb-4">
             {% for item in items %}
                 <div class="py-3 flex items-center justify-between gap-3 text-sm">
                     <div class="min-w-0">
-                        <div class="font-semibold text-slate-900 truncate">{{ item.book.title }}</div>
-                        <div class="text-xs text-slate-500">Qty {{ item.quantity }} &times; {{ item.unit_price|taka }}</div>
+                        <div class="font-semibold text-slate-900 dark:text-gray-100 truncate">{{ item.book.title }}</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400">Qty {{ item.quantity }} &times; {{ item.unit_price|taka }}</div>
                     </div>
-                    <strong class="text-slate-900 shrink-0">{{ item.subtotal|taka }}</strong>
+                    <strong class="text-slate-900 dark:text-white shrink-0">{{ item.subtotal|taka }}</strong>
                 </div>
             {% endfor %}
         </div>
 
-        <div class="space-y-2.5 text-sm border-t border-slate-200 pt-4">
-            <div class="flex justify-between text-slate-600">
-                <span>Subtotal</span>
-                <strong class="text-slate-900">{{ subtotal|taka }}</strong>
+        <div class="space-y-2.5 text-sm border-t border-slate-200 dark:border-gray-700 pt-4">
+            <div class="flex justify-between text-slate-600 dark:text-slate-300">
+                <span data-en="Subtotal" data-bn="উপ-মোট">Subtotal</span>
+                <strong class="text-slate-900 dark:text-white">{{ subtotal|taka }}</strong>
             </div>
             {% if discount_amount > 0 %}
-                <div class="flex justify-between text-emerald-700">
-                    <span>Coupon ({{ coupon.code }})</span>
+                <div class="flex justify-between text-emerald-700 dark:text-emerald-400">
+                    <span><span data-en="Coupon" data-bn="কুপন">Coupon</span> ({{ coupon.code }})</span>
                     <strong>-{{ discount_amount|taka }}</strong>
                 </div>
             {% endif %}
-            <div class="flex justify-between text-slate-600">
-                <span>Delivery Charge</span>
-                <strong id="deliveryChargeDisplay" class="text-slate-900">
+            <div class="flex justify-between text-slate-600 dark:text-slate-300">
+                <span data-en="Delivery Charge" data-bn="ডেলিভারি চার্জ">Delivery Charge</span>
+                <strong id="deliveryChargeDisplay" class="text-slate-900 dark:text-white">
                     {% if delivery_charge == 0 %}Free{% else %}{{ delivery_charge|taka }}{% endif %}
                 </strong>
             </div>
         </div>
 
-        <hr class="my-4 border-slate-200">
+        <hr class="my-4 border-slate-200 dark:border-gray-700">
 
         <div class="flex items-center justify-between mb-5">
-            <span class="text-base font-bold text-slate-900">Total Payable</span>
-            <span id="grandTotalDisplay" class="text-2xl font-extrabold text-emerald-700">{{ grand_total|taka }}</span>
+            <span class="text-base font-bold text-slate-900 dark:text-gray-100" data-en="Total Payable" data-bn="সর্বমোট পরিশোধযোগ্য">Total Payable</span>
+            <span id="grandTotalDisplay" class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">{{ grand_total|taka }}</span>
         </div>
 
-        <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
+        <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition" data-en="Confirm & Place Order →" data-bn="অর্ডার নিশ্চিত করুন →">
             Confirm &amp; Place Order &rarr;
         </button>
 
-        <p class="mt-3 text-center text-xs text-slate-400">
+        <p class="mt-3 text-center text-xs text-slate-400" data-en="All prices, stock, and SSLCommerz transactions are validated on our server." data-bn="সব মূল্য, স্টক এবং SSLCommerz পেমেন্ট আমাদের সার্ভারে যাচাই করা হয়।">
             All prices, stock, and SSLCommerz transactions are validated on our server.
         </p>
     </aside>

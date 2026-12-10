@@ -8,39 +8,70 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        // Prevent theme flash before Tailwind renders
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('site_theme');
+                if (savedTheme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'Hind Siliguri', 'system-ui', 'sans-serif'],
-                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        serif: ['Playfair Display', 'Hind Siliguri', 'Georgia', 'serif'],
                     },
                 },
             },
         };
     </script>
+    <style>
+        html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+        html.dark select,
+        html.dark textarea {
+            background-color: #1e293b;
+            border-color: #475569;
+            color: #f1f5f9;
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #94a3b8;
+        }
+    </style>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-gray-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-200">
     <!-- Top Announcement Bar -->
-    <div class="bg-emerald-900 text-emerald-50 text-xs py-2 px-4">
+    <div class="bg-emerald-900 dark:bg-emerald-950 text-emerald-50 text-xs py-2 px-4 border-b border-emerald-800/50">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <span>Free Delivery nationwide on orders over <strong>৳ 1,500</strong> &middot; Inside Dhaka ৳ 60 &middot; Outside Dhaka ৳ 120</span>
+            <span data-en="Free Delivery nationwide on orders over ৳ 1,500 · Inside Dhaka ৳ 60 · Outside Dhaka ৳ 120" data-bn="৳ ১,৫০০+ অর্ডারে সারাদেশে ফ্রি ডেলিভারি · ঢাকায় ৳ ৬০ · ঢাকার বাইরে ৳ ১২০">
+                Free Delivery nationwide on orders over ৳ 1,500 · Inside Dhaka ৳ 60 · Outside Dhaka ৳ 120
+            </span>
             <div class="flex items-center gap-4">
-                <span>Use code <strong class="text-amber-300">BOOKNEST10</strong> for 10% off</span>
+                <span>
+                    <span data-en="Use code" data-bn="কুপন কোড">Use code</span>
+                    <strong class="text-amber-300">BOOKNEST10</strong>
+                    <span data-en="for 10% off" data-bn="দিয়ে ১০% ছাড়">for 10% off</span>
+                </span>
                 {% if user.is_authenticated and user.is_staff %}
-                    <a href="{% url 'dashboard:home' %}" class="font-semibold text-amber-300 hover:underline">Admin Dashboard &rarr;</a>
+                    <a href="{% url 'dashboard:home' %}" class="font-semibold text-amber-300 hover:underline" data-en="Admin Dashboard →" data-bn="অ্যাডমিন ড্যাশবোর্ড →">Admin Dashboard &rarr;</a>
                 {% endif %}
             </div>
         </div>
     </div>
 
     <!-- Main Sticky Navbar -->
-    <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-gray-700 sticky top-0 z-40 transition-colors">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 gap-4">
+            <div class="flex items-center justify-between h-16 gap-3">
                 <!-- Logo -->
                 <a href="{% url 'books:home' %}" class="flex items-center gap-2.5 shrink-0">
                     <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm">
@@ -50,19 +81,21 @@
                         </svg>
                     </span>
                     <div class="leading-tight">
-                        <span class="block text-xl font-extrabold text-slate-900 tracking-tight font-serif">Book<span class="text-emerald-600">Nest</span></span>
-                        <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400">Online Bookstore</span>
+                        <span class="block text-xl font-extrabold text-slate-900 dark:text-white tracking-tight font-serif">Book<span class="text-emerald-600 dark:text-emerald-400">Nest</span></span>
+                        <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400 dark:text-slate-400" data-en="Online Bookstore" data-bn="অনলাইন বইঘর">Online Bookstore</span>
                     </div>
                 </a>
 
                 <!-- Desktop Search Bar -->
-                <form method="get" action="{% url 'books:book_list' %}" class="hidden md:flex flex-1 max-w-md relative" role="search">
+                <form method="get" action="{% url 'books:book_list' %}" class="hidden md:flex flex-1 max-w-sm xl:max-w-md relative" role="search">
                     <input
                         type="search"
                         name="q"
                         value="{{ request.GET.q|default:'' }}"
                         placeholder="Search by title, author, or ISBN..."
-                        class="w-full rounded-full border border-slate-300 bg-slate-50 pl-4 pr-11 py-2 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 transition"
+                        data-en-placeholder="Search by title, author, or ISBN..."
+                        data-bn-placeholder="বইয়ের নাম, লেখক বা ISBN দিয়ে খুঁজুন..."
+                        class="w-full rounded-full border border-slate-300 dark:border-gray-700 bg-slate-50 dark:bg-slate-800 pl-4 pr-11 py-2 text-sm text-slate-800 dark:text-gray-100 placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 dark:focus:ring-emerald-800 transition"
                     >
                     <button type="submit" aria-label="Search books" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -73,9 +106,9 @@
                 </form>
 
                 <!-- Desktop Navigation -->
-                <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600">
-                    <a href="{% url 'books:home' %}" class="hover:text-emerald-600 transition">Home</a>
-                    <a href="{% url 'books:book_list' %}" class="hover:text-emerald-600 transition">All Books</a>
+                <nav class="hidden lg:flex items-center gap-4 text-sm font-medium text-slate-600 dark:text-slate-200">
+                    <a href="{% url 'books:home' %}" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-en="Home" data-bn="হোম">Home</a>
+                    <a href="{% url 'books:book_list' %}" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-en="All Books" data-bn="সব বই">All Books</a>
 
                     <!-- Categories Dropdown -->
                     <div class="relative group" id="navCategoriesWrapper">
@@ -84,9 +117,9 @@
                             id="navCategoriesBtn"
                             aria-expanded="false"
                             aria-haspopup="true"
-                            class="inline-flex items-center gap-1 hover:text-emerald-600 transition py-2 focus:outline-none"
+                            class="inline-flex items-center gap-1 hover:text-emerald-600 dark:hover:text-emerald-400 transition py-2 focus:outline-none"
                         >
-                            <span>Categories</span>
+                            <span data-en="Categories" data-bn="ক্যাটাগরি">Categories</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform group-hover:rotate-180">
                                 <polyline points="6 9 12 15 18 9"></polyline>
                             </svg>
@@ -95,20 +128,20 @@
                             id="navCategoriesMenu"
                             class="hidden group-hover:block absolute left-0 top-full pt-1 w-64 z-50"
                         >
-                            <div class="bg-white rounded-2xl border border-slate-200 shadow-xl py-2 overflow-hidden">
+                            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 shadow-xl py-2 overflow-hidden">
                                 {% for cat in nav_categories %}
                                     <a
                                         href="{% url 'books:book_list' %}?category={{ cat.slug }}"
-                                        class="flex items-center justify-between px-4 py-2.5 text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition"
+                                        class="flex items-center justify-between px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-700 hover:text-emerald-700 dark:hover:text-emerald-400 transition"
                                     >
                                         <span class="truncate">{{ cat.name }}</span>
-                                        <span class="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{{ cat.book_count }}</span>
+                                        <span class="text-xs font-semibold text-slate-400 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded-full">{{ cat.book_count }}</span>
                                     </a>
                                 {% empty %}
-                                    <span class="block px-4 py-2.5 text-xs text-slate-400">No categories yet</span>
+                                    <span class="block px-4 py-2.5 text-xs text-slate-400" data-en="No categories yet" data-bn="এখনো কোনো ক্যাটাগরি নেই">No categories yet</span>
                                 {% endfor %}
-                                <div class="mt-1 pt-1 border-t border-slate-100">
-                                    <a href="{% url 'books:book_list' %}" class="block px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition">
+                                <div class="mt-1 pt-1 border-t border-slate-100 dark:border-gray-700">
+                                    <a href="{% url 'books:book_list' %}" class="block px-4 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-700 transition" data-en="Browse All Books →" data-bn="সব বই দেখুন →">
                                         Browse All Books &rarr;
                                     </a>
                                 </div>
@@ -116,18 +149,43 @@
                         </div>
                     </div>
 
-                    <a href="{% url 'books:book_list' %}?offers=1" class="text-amber-600 hover:text-amber-700 font-semibold transition">Offers</a>
+                    <a href="{% url 'books:book_list' %}?offers=1" class="text-amber-600 dark:text-amber-400 hover:text-amber-700 font-semibold transition" data-en="Offers" data-bn="অফার">Offers</a>
                     {% if user.is_authenticated %}
-                        <a href="{% url 'orders:my_orders' %}" class="hover:text-emerald-600 transition">My Orders</a>
+                        <a href="{% url 'orders:my_orders' %}" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition" data-en="My Orders" data-bn="আমার অর্ডার">My Orders</a>
                     {% endif %}
                     {% if user.is_authenticated and user.is_staff %}
-                        <a href="{% url 'dashboard:home' %}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Dashboard</a>
+                        <a href="{% url 'dashboard:home' %}" class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-emerald-600 text-white text-xs font-semibold hover:bg-slate-800 dark:hover:bg-emerald-700 transition" data-en="Dashboard" data-bn="ড্যাশবোর্ড">Dashboard</a>
                     {% endif %}
                 </nav>
 
-                <!-- Action Icons -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <a href="{% url 'books:wishlist' %}" class="relative p-2 rounded-full text-slate-600 hover:bg-slate-100 hover:text-rose-600 transition" title="Wishlist" aria-label="Wishlist">
+                <!-- Action Controls (Language, Theme, Wishlist, Cart, Auth) -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- Language Toggle Button -->
+                    <button
+                        type="button"
+                        id="langToggleBtn"
+                        data-lang-toggle
+                        title="Switch Language (বাংলা / English)"
+                        aria-label="Toggle Language"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-gray-700 bg-slate-50 dark:bg-slate-800 hover:border-emerald-500 dark:hover:border-emerald-400 text-xs font-bold text-slate-700 dark:text-gray-100 transition cursor-pointer shrink-0"
+                    >
+                        <span aria-hidden="true">🌐</span>
+                        <span data-lang-label>বাংলা</span>
+                    </button>
+
+                    <!-- Theme Toggle Button -->
+                    <button
+                        type="button"
+                        id="themeToggleBtn"
+                        data-theme-toggle
+                        title="Toggle Light / Dark Mode"
+                        aria-label="Toggle Dark Mode"
+                        class="w-9 h-9 rounded-xl border border-slate-200 dark:border-gray-700 bg-slate-50 dark:bg-slate-800 hover:border-emerald-500 dark:hover:border-emerald-400 text-base flex items-center justify-center transition cursor-pointer shrink-0"
+                    >
+                        <span data-theme-icon aria-hidden="true">🌙</span>
+                    </button>
+
+                    <a href="{% url 'books:wishlist' %}" class="relative p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-rose-600 transition" title="Wishlist" aria-label="Wishlist">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                         </svg>
@@ -136,7 +194,7 @@
                         {% endif %}
                     </a>
 
-                    <a href="{% url 'cart:cart_detail' %}" class="relative p-2 rounded-full text-slate-600 hover:bg-slate-100 hover:text-emerald-600 transition" title="Shopping Cart" aria-label="Shopping Cart">
+                    <a href="{% url 'cart:cart_detail' %}" class="relative p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 transition" title="Shopping Cart" aria-label="Shopping Cart">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="9" cy="21" r="1"></circle>
                             <circle cx="20" cy="21" r="1"></circle>
@@ -148,23 +206,23 @@
                     </a>
 
                     {% if user.is_authenticated %}
-                        <a href="{% url 'accounts:profile' %}" class="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-slate-200 hover:border-emerald-400 bg-slate-50 transition">
+                        <a href="{% url 'accounts:profile' %}" class="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-slate-200 dark:border-gray-700 hover:border-emerald-400 bg-slate-50 dark:bg-slate-800 transition">
                             <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">
                                 {{ user.username|slice:":1"|upper }}
                             </span>
-                            <span class="text-xs font-semibold text-slate-700 max-w-[90px] truncate">{{ user.first_name|default:user.username }}</span>
+                            <span class="text-xs font-semibold text-slate-700 dark:text-gray-100 max-w-[80px] truncate">{{ user.first_name|default:user.username }}</span>
                         </a>
                         <form method="post" action="{% url 'accounts:logout' %}" class="hidden sm:inline">
                             {% csrf_token %}
-                            <button type="submit" class="text-xs font-semibold text-slate-500 hover:text-red-600 px-2 py-1 transition">Logout</button>
+                            <button type="submit" class="text-xs font-semibold text-slate-500 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 px-2 py-1 transition" data-en="Logout" data-bn="লগআউট">Logout</button>
                         </form>
                     {% else %}
-                        <a href="{% url 'accounts:login' %}" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Login</a>
-                        <a href="{% url 'accounts:register' %}" class="inline-flex px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">Sign Up</a>
+                        <a href="{% url 'accounts:login' %}" class="hidden sm:inline-flex px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-en="Login" data-bn="লগইন">Login</a>
+                        <a href="{% url 'accounts:register' %}" class="inline-flex px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition" data-en="Sign Up" data-bn="নিবন্ধন">Sign Up</a>
                     {% endif %}
 
                     <!-- Mobile Menu Toggle -->
-                    <button type="button" id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
+                    <button type="button" id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Toggle Menu">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="3" y1="6" x2="21" y2="6"></line>
                             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -175,42 +233,44 @@
             </div>
 
             <!-- Mobile Dropdown Menu -->
-            <div id="mobileMenu" class="hidden lg:hidden pb-4 border-t border-slate-100 pt-3 space-y-3">
+            <div id="mobileMenu" class="hidden lg:hidden pb-4 border-t border-slate-100 dark:border-gray-700 pt-3 space-y-3">
                 <form method="get" action="{% url 'books:book_list' %}" class="flex gap-2">
                     <input
                         type="search"
                         name="q"
                         value="{{ request.GET.q|default:'' }}"
                         placeholder="Search title, author, ISBN..."
-                        class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                        data-en-placeholder="Search title, author, ISBN..."
+                        data-bn-placeholder="বই, লেখক বা ISBN খুঁজুন..."
+                        class="flex-1 rounded-xl border border-slate-300 dark:border-gray-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-800 dark:text-gray-100 focus:border-emerald-500 focus:outline-none"
                     >
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Search</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold" data-en="Search" data-bn="খুঁজুন">Search</button>
                 </form>
                 <div class="grid grid-cols-2 gap-2 text-sm font-medium">
-                    <a href="{% url 'books:home' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100">Home</a>
-                    <a href="{% url 'books:book_list' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100">All Books</a>
-                    <a href="{% url 'books:book_list' %}?offers=1" class="px-3 py-2 rounded-lg text-amber-700 bg-amber-50">Special Offers</a>
+                    <a href="{% url 'books:home' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" data-en="Home" data-bn="হোম">Home</a>
+                    <a href="{% url 'books:book_list' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" data-en="All Books" data-bn="সব বই">All Books</a>
+                    <a href="{% url 'books:book_list' %}?offers=1" class="px-3 py-2 rounded-lg text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30" data-en="Special Offers" data-bn="বিশেষ অফার">Special Offers</a>
                     {% if user.is_authenticated %}
-                        <a href="{% url 'orders:my_orders' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100">My Orders</a>
-                        <a href="{% url 'accounts:profile' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100">My Profile</a>
+                        <a href="{% url 'orders:my_orders' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" data-en="My Orders" data-bn="আমার অর্ডার">My Orders</a>
+                        <a href="{% url 'accounts:profile' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" data-en="My Profile" data-bn="আমার প্রোফাইল">My Profile</a>
                         {% if user.is_staff %}
-                            <a href="{% url 'dashboard:home' %}" class="px-3 py-2 rounded-lg bg-slate-900 text-white">Admin Dashboard</a>
+                            <a href="{% url 'dashboard:home' %}" class="px-3 py-2 rounded-lg bg-slate-900 dark:bg-emerald-600 text-white" data-en="Admin Dashboard" data-bn="অ্যাডমিন ড্যাশবোর্ড">Admin Dashboard</a>
                         {% endif %}
                         <form method="post" action="{% url 'accounts:logout' %}" class="col-span-2">
                             {% csrf_token %}
-                            <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 font-semibold">Logout</button>
+                            <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 font-semibold" data-en="Logout" data-bn="লগআউট">Logout</button>
                         </form>
                     {% else %}
-                        <a href="{% url 'accounts:login' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100">Login</a>
+                        <a href="{% url 'accounts:login' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" data-en="Login" data-bn="লগইন">Login</a>
                     {% endif %}
                 </div>
 
                 {% if nav_categories %}
-                    <div class="pt-2 border-t border-slate-100">
-                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 mb-2">Categories</div>
+                    <div class="pt-2 border-t border-slate-100 dark:border-gray-700">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 mb-2" data-en="Categories" data-bn="ক্যাটাগরি">Categories</div>
                         <div class="flex flex-wrap gap-2">
                             {% for cat in nav_categories %}
-                                <a href="{% url 'books:book_list' %}?category={{ cat.slug }}" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-semibold text-slate-700 transition">
+                                <a href="{% url 'books:book_list' %}?category={{ cat.slug }}" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 hover:text-emerald-700 dark:hover:text-emerald-400 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
                                     {{ cat.name }} ({{ cat.book_count }})
                                 </a>
                             {% endfor %}
@@ -226,10 +286,10 @@
         <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-2" role="status" aria-live="polite">
             {% for message in messages %}
                 <div class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-sm
-                    {% if 'error' in message.tags %}bg-red-50 border-red-200 text-red-800
-                    {% elif 'warning' in message.tags %}bg-amber-50 border-amber-200 text-amber-800
-                    {% elif 'success' in message.tags %}bg-emerald-50 border-emerald-200 text-emerald-800
-                    {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+                    {% if 'error' in message.tags %}bg-red-50 dark:bg-red-950/60 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200
+                    {% elif 'warning' in message.tags %}bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200
+                    {% elif 'success' in message.tags %}bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200
+                    {% else %}bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200{% endif %}">
                     <span>{{ message }}</span>
                     <button type="button" onclick="this.parentElement.remove()" class="text-lg leading-none opacity-60 hover:opacity-100">&times;</button>
                 </div>
@@ -243,72 +303,150 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-slate-900 text-slate-300 mt-12">
+    <footer class="bg-slate-900 dark:bg-slate-950 text-slate-300 mt-12 border-t border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div>
                 <a href="{% url 'books:home' %}" class="text-2xl font-extrabold text-white font-serif">Book<span class="text-emerald-400">Nest</span></a>
-                <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+                <p class="mt-3 text-sm text-slate-400 leading-relaxed" data-en="Your trusted online bookstore for Bangla & English literature, software engineering, academic textbooks, and collector editions delivered across Bangladesh." data-bn="বাংলা ও ইংরেজি সাহিত্য, সফটওয়্যার ইঞ্জিনিয়ারিং, অ্যাকাডেমিক পাঠ্যবই এবং সংগ্রাহক সংস্করণের নির্ভরযোগ্য অনলাইন বইঘর — সারাদেশে দ্রুত হোম ডেলিভারি।">
                     Your trusted online bookstore for Bangla &amp; English literature, software engineering, academic textbooks, and collector editions delivered across Bangladesh.
                 </p>
             </div>
             <div>
-                <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-3">Quick Links</h3>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-3" data-en="Quick Links" data-bn="দ্রুত লিংক">Quick Links</h3>
                 <ul class="space-y-2 text-sm">
-                    <li><a href="{% url 'books:home' %}" class="hover:text-emerald-400 transition">Home</a></li>
-                    <li><a href="{% url 'books:book_list' %}" class="hover:text-emerald-400 transition">Browse Catalog</a></li>
-                    <li><a href="{% url 'books:book_list' %}?offers=1" class="hover:text-emerald-400 transition">Special Offers</a></li>
-                    <li><a href="{% url 'cart:cart_detail' %}" class="hover:text-emerald-400 transition">Shopping Cart</a></li>
-                    <li><a href="{% url 'orders:my_orders' %}" class="hover:text-emerald-400 transition">Track Orders</a></li>
+                    <li><a href="{% url 'books:home' %}" class="hover:text-emerald-400 transition" data-en="Home" data-bn="হোম">Home</a></li>
+                    <li><a href="{% url 'books:book_list' %}" class="hover:text-emerald-400 transition" data-en="Browse Catalog" data-bn="বইসমূহ দেখুন">Browse Catalog</a></li>
+                    <li><a href="{% url 'books:book_list' %}?offers=1" class="hover:text-emerald-400 transition" data-en="Special Offers" data-bn="বিশেষ অফার">Special Offers</a></li>
+                    <li><a href="{% url 'cart:cart_detail' %}" class="hover:text-emerald-400 transition" data-en="Shopping Cart" data-bn="শপিং কার্ট">Shopping Cart</a></li>
+                    <li><a href="{% url 'orders:my_orders' %}" class="hover:text-emerald-400 transition" data-en="Track Orders" data-bn="অর্ডার ট্র্যাক করুন">Track Orders</a></li>
                 </ul>
             </div>
             <div>
-                <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-3">Top Categories</h3>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-3" data-en="Top Categories" data-bn="জনপ্রিয় ক্যাটাগরি">Top Categories</h3>
                 <ul class="space-y-2 text-sm">
                     {% for cat in nav_categories|slice:":5" %}
                         <li><a href="{% url 'books:book_list' %}?category={{ cat.slug }}" class="hover:text-emerald-400 transition">{{ cat.name }}</a></li>
                     {% empty %}
-                        <li class="text-slate-500">Fiction &amp; Non-Fiction</li>
+                        <li class="text-slate-500" data-en="Fiction & Non-Fiction" data-bn="গল্প ও উপন্যাস">Fiction &amp; Non-Fiction</li>
                     {% endfor %}
                 </ul>
             </div>
             <div>
-                <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-3">Payments &amp; Support</h3>
-                <p class="text-sm text-slate-400">Pay securely with SSLCommerz (Visa, MasterCard, bKash, Nagad, Rocket) or Cash on Delivery.</p>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-3" data-en="Payments & Support" data-bn="পেমেন্ট ও সাপোর্ট">Payments &amp; Support</h3>
+                <p class="text-sm text-slate-400" data-en="Pay securely with SSLCommerz (Visa, MasterCard, bKash, Nagad, Rocket) or Cash on Delivery." data-bn="SSLCommerz (ভিসা, মাস্টারকার্ড, বিকাশ, নগদ, রকেট) অথবা ক্যাশ অন ডেলিভারিতে নিরাপদে পেমেন্ট করুন।">
+                    Pay securely with SSLCommerz (Visa, MasterCard, bKash, Nagad, Rocket) or Cash on Delivery.
+                </p>
                 <div class="mt-3 flex flex-wrap gap-2">
                     <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-xs font-semibold text-emerald-400">SSLCommerz</span>
-                    <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300">Cash on Delivery</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300" data-en="Cash on Delivery" data-bn="ক্যাশ অন ডেলিভারি">Cash on Delivery</span>
                     <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-xs font-semibold text-sky-300">bKash / Nagad</span>
                 </div>
             </div>
         </div>
         <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
-            &copy; {% now "Y" %} BookNest Online Bookstore. Built with Django, Tailwind CSS &amp; SSLCommerz.
+            &copy; {% now "Y" %} BookNest Online Bookstore.
+            <span data-en="Built with Django, Tailwind CSS & SSLCommerz." data-bn="Django, Tailwind CSS এবং SSLCommerz দিয়ে নির্মিত।">Built with Django, Tailwind CSS &amp; SSLCommerz.</span>
         </div>
     </footer>
 
     <script>
-        const mobileBtn = document.getElementById('mobileMenuBtn');
-        const mobileMenu = document.getElementById('mobileMenu');
-        if (mobileBtn && mobileMenu) {
-            mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
-        }
+        (function () {
+            const LANG_KEY = 'site_lang';
+            const THEME_KEY = 'site_theme';
 
-        const catBtn = document.getElementById('navCategoriesBtn');
-        const catMenu = document.getElementById('navCategoriesMenu');
-        const catWrapper = document.getElementById('navCategoriesWrapper');
-        if (catBtn && catMenu && catWrapper) {
-            catBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const isHidden = catMenu.classList.toggle('hidden');
-                catBtn.setAttribute('aria-expanded', String(!isHidden));
+            function applyTheme(theme) {
+                const isDark = theme === 'dark';
+                document.documentElement.classList.toggle('dark', isDark);
+                document.querySelectorAll('[data-theme-icon]').forEach((el) => {
+                    el.textContent = isDark ? '☀️' : '🌙';
+                });
+                document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+                    btn.setAttribute('aria-pressed', String(isDark));
+                    btn.setAttribute('title', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+                });
+                try {
+                    localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+                } catch (e) {}
+            }
+
+            function applyLanguage(lang) {
+                const activeLang = lang === 'bn' ? 'bn' : 'en';
+                document.documentElement.setAttribute('lang', activeLang);
+
+                document.querySelectorAll('[data-bn][data-en]').forEach((el) => {
+                    const value = el.getAttribute(activeLang === 'bn' ? 'data-bn' : 'data-en');
+                    if (value !== null) {
+                        el.textContent = value;
+                    }
+                });
+
+                document.querySelectorAll('[data-bn-placeholder][data-en-placeholder]').forEach((el) => {
+                    const ph = el.getAttribute(activeLang === 'bn' ? 'data-bn-placeholder' : 'data-en-placeholder');
+                    if (ph !== null) {
+                        el.setAttribute('placeholder', ph);
+                    }
+                });
+
+                document.querySelectorAll('[data-lang-label]').forEach((el) => {
+                    el.textContent = activeLang === 'bn' ? 'English' : 'বাংলা';
+                });
+
+                try {
+                    localStorage.setItem(LANG_KEY, activeLang);
+                } catch (e) {}
+            }
+
+            // Initialize saved preferences immediately
+            let savedTheme = 'light';
+            let savedLang = 'en';
+            try {
+                savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+                savedLang = localStorage.getItem(LANG_KEY) || 'en';
+            } catch (e) {}
+
+            applyTheme(savedTheme);
+            applyLanguage(savedLang);
+
+            // Bind toggle buttons
+            document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+                    applyTheme(nextTheme);
+                });
             });
-            document.addEventListener('click', (e) => {
-                if (!catWrapper.contains(e.target)) {
-                    catMenu.classList.add('hidden');
-                    catBtn.setAttribute('aria-expanded', 'false');
-                }
+
+            document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('lang') === 'bn' ? 'bn' : 'en';
+                    applyLanguage(current === 'bn' ? 'en' : 'bn');
+                });
             });
-        }
+
+            // Mobile menu toggle
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            }
+
+            // Categories navbar dropdown click toggle
+            const catBtn = document.getElementById('navCategoriesBtn');
+            const catMenu = document.getElementById('navCategoriesMenu');
+            const catWrapper = document.getElementById('navCategoriesWrapper');
+            if (catBtn && catMenu && catWrapper) {
+                catBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isHidden = catMenu.classList.toggle('hidden');
+                    catBtn.setAttribute('aria-expanded', String(!isHidden));
+                });
+                document.addEventListener('click', (e) => {
+                    if (!catWrapper.contains(e.target)) {
+                        catMenu.classList.add('hidden');
+                        catBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+        })();
     </script>
     {% block extra_js %}{% endblock %}
 </body>

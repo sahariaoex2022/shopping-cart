@@ -6,13 +6,13 @@
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
     <div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900">My Orders</h1>
-        <p class="text-sm text-slate-500 mt-1">Track your order status, payment history, and invoices.</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900 dark:text-gray-100" data-en="My Orders" data-bn="আমার অর্ডারসমূহ">My Orders</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-en="Track your order status, payment history, and invoices." data-bn="আপনার অর্ডারের অবস্থা, পেমেন্ট ইতিহাস এবং ইনভয়েস দেখুন।">Track your order status, payment history, and invoices.</p>
     </div>
     <div class="flex flex-wrap gap-2">
-        <a href="{% url 'orders:my_orders' %}" class="px-3 py-1.5 rounded-full text-xs font-semibold {% if not status_filter %}bg-slate-900 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-100{% endif %}">All</a>
+        <a href="{% url 'orders:my_orders' %}" class="px-3 py-1.5 rounded-full text-xs font-semibold {% if not status_filter %}bg-slate-900 dark:bg-emerald-600 text-white{% else %}bg-white dark:bg-slate-800 border border-slate-200 dark:border-gray-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700{% endif %}" data-en="All" data-bn="সব">All</a>
         {% for code, label in status_choices %}
-            <a href="?status={{ code }}" class="px-3 py-1.5 rounded-full text-xs font-semibold {% if status_filter == code %}bg-emerald-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-100{% endif %}">{{ label }}</a>
+            <a href="?status={{ code }}" class="px-3 py-1.5 rounded-full text-xs font-semibold {% if status_filter == code %}bg-emerald-600 text-white{% else %}bg-white dark:bg-slate-800 border border-slate-200 dark:border-gray-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700{% endif %}">{{ label }}</a>
         {% endfor %}
     </div>
 </div>
@@ -20,44 +20,44 @@
 {% if orders %}
     <div class="space-y-4">
         {% for order in orders %}
-            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <article class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <a href="{% url 'orders:order_detail' order.order_number %}" class="text-base font-extrabold text-slate-900 hover:text-emerald-700">
+                        <a href="{% url 'orders:order_detail' order.order_number %}" class="text-base font-extrabold text-slate-900 dark:text-gray-100 hover:text-emerald-700 dark:hover:text-emerald-400">
                             {{ order.order_number }}
                         </a>
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
-                            {% if order.status == 'DELIVERED' %}bg-emerald-100 text-emerald-800
-                            {% elif order.status == 'CANCELLED' %}bg-red-100 text-red-700
-                            {% elif order.status == 'PENDING' %}bg-amber-100 text-amber-800
-                            {% else %}bg-blue-100 text-blue-800{% endif %}">
+                            {% if order.status == 'DELIVERED' %}bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300
+                            {% elif order.status == 'CANCELLED' %}bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300
+                            {% elif order.status == 'PENDING' %}bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300
+                            {% else %}bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300{% endif %}">
                             {{ order.get_status_display }}
                         </span>
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold
-                            {% if order.payment_status == 'PAID' %}bg-emerald-50 text-emerald-700 border border-emerald-200
-                            {% elif order.payment_status == 'FAILED' %}bg-red-50 text-red-700 border border-red-200
-                            {% else %}bg-slate-100 text-slate-700{% endif %}">
-                            Payment: {{ order.get_payment_status_display }}
+                            {% if order.payment_status == 'PAID' %}bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800
+                            {% elif order.payment_status == 'FAILED' %}bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800
+                            {% else %}bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200{% endif %}">
+                            <span data-en="Payment:" data-bn="পেমেন্ট:">Payment:</span> {{ order.get_payment_status_display }}
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500">
-                        Placed on {{ order.created_at|date:"M d, Y H:i" }} &middot; {{ order.items.count }} title{{ order.items.count|pluralize }} &middot; {{ order.get_payment_method_display }}
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        {{ order.created_at|date:"M d, Y H:i" }} &middot; {{ order.items.count }} <span data-en="titles" data-bn="টি বই">titles</span> &middot; {{ order.get_payment_method_display }}
                     </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
                     <div class="text-right mr-2">
-                        <div class="text-xs text-slate-400">Total</div>
-                        <div class="text-lg font-extrabold text-slate-900">{{ order.total_amount|taka }}</div>
+                        <div class="text-xs text-slate-400" data-en="Total" data-bn="সর্বমোট">Total</div>
+                        <div class="text-lg font-extrabold text-slate-900 dark:text-white">{{ order.total_amount|taka }}</div>
                     </div>
 
                     {% if order.payment_method == 'SSLCOMMERZ' and order.payment_status != 'PAID' and order.status != 'CANCELLED' %}
-                        <a href="{% url 'payments:initiate' order.order_number %}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                        <a href="{% url 'payments:initiate' order.order_number %}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition" data-en="Pay Now" data-bn="পেমেন্ট করুন">
                             Pay Now
                         </a>
                     {% endif %}
 
-                    <a href="{% url 'orders:order_detail' order.order_number %}" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
+                    <a href="{% url 'orders:order_detail' order.order_number %}" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-xs font-bold text-slate-700 dark:text-gray-100 transition" data-en="View Details →" data-bn="বিস্তারিত →">
                         View Details &rarr;
                     </a>
                 </div>
@@ -65,10 +65,10 @@
         {% endfor %}
     </div>
 {% else %}
-    <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-lg mx-auto">
-        <h2 class="text-xl font-bold text-slate-900">No orders found</h2>
-        <p class="text-sm text-slate-500 mt-2">You haven't placed any orders matching this filter yet.</p>
-        <a href="{% url 'books:book_list' %}" class="mt-5 inline-flex px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-gray-700 p-12 text-center max-w-lg mx-auto">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-gray-100" data-en="No orders found" data-bn="কোনো অর্ডার পাওয়া যায়নি">No orders found</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-2" data-en="You haven't placed any orders matching this filter yet." data-bn="আপনি এখনো কোনো অর্ডার করেননি।">You haven't placed any orders matching this filter yet.</p>
+        <a href="{% url 'books:book_list' %}" class="mt-5 inline-flex px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold" data-en="Start Shopping" data-bn="বই কেনাকাটা শুরু করুন">
             Start Shopping
         </a>
     </div>

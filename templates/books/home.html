@@ -5,38 +5,38 @@
 
 {% block content %}
 <!-- Hero Banner -->
-<section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-900 text-white p-6 sm:p-10 lg:p-14 shadow-xl mb-12">
+<section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-900 text-white p-6 sm:p-10 lg:p-14 shadow-xl mb-12 border border-emerald-900/40">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
         <div class="lg:col-span-7 space-y-5">
-            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold uppercase tracking-wider">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold uppercase tracking-wider" data-en="New Season Collection · Up to 30% Off" data-bn="নতুন সিজন কালেকশন · সর্বোচ্চ ৩০% ছাড়">
                 New Season Collection &middot; Up to 30% Off
             </span>
-            <h1 class="text-3xl sm:text-5xl font-extrabold font-serif leading-tight tracking-tight">
+            <h1 class="text-3xl sm:text-5xl font-extrabold font-serif leading-tight tracking-tight" data-en="Discover Your Next Unforgettable Read at BookNest" data-bn="বুকনেস্টে খুঁজে নিন আপনার পরবর্তী প্রিয় বই">
                 Discover Your Next <span class="text-amber-300">Unforgettable</span> Read at BookNest
             </h1>
-            <p class="text-slate-300 text-sm sm:text-base max-w-xl leading-relaxed">
+            <p class="text-slate-300 text-sm sm:text-base max-w-xl leading-relaxed" data-en="Explore curated Bangla classics, software engineering essentials, bestsellers, and academic books with fast delivery across Bangladesh and secure SSLCommerz checkout." data-bn="বাংলা ক্ল্যাসিক, সফটওয়্যার ইঞ্জিনিয়ারিং, বেস্টসেলার ও অ্যাকাডেমিক বই — সারাদেশে দ্রুত ডেলিভারি এবং নিরাপদ SSLCommerz পেমেন্ট সুবিধাসহ।">
                 Explore curated Bangla classics, software engineering essentials, bestsellers, and academic books with fast delivery across Bangladesh and secure SSLCommerz checkout.
             </p>
             <div class="flex flex-wrap gap-3 pt-2">
-                <a href="{% url 'books:book_list' %}" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg transition">
+                <a href="{% url 'books:book_list' %}" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg transition" data-en="Browse All Books →" data-bn="সব বই দেখুন →">
                     Browse All Books &rarr;
                 </a>
-                <a href="{% url 'books:book_list' %}?offers=1" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition">
+                <a href="{% url 'books:book_list' %}?offers=1" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition" data-en="Explore Special Offers" data-bn="বিশেষ অফার দেখুন">
                     Explore Special Offers
                 </a>
             </div>
             <div class="grid grid-cols-3 gap-4 pt-4 max-w-md border-t border-white/10 text-xs">
                 <div>
                     <div class="text-lg font-extrabold text-amber-300">100%</div>
-                    <div class="text-slate-300">Authentic Books</div>
+                    <div class="text-slate-300" data-en="Authentic Books" data-bn="আসল বইয়ের নিশ্চয়তা">Authentic Books</div>
                 </div>
                 <div>
                     <div class="text-lg font-extrabold text-emerald-300">SSLCommerz</div>
-                    <div class="text-slate-300">&amp; Cash on Delivery</div>
+                    <div class="text-slate-300" data-en="& Cash on Delivery" data-bn="ও ক্যাশ অন ডেলিভারি">&amp; Cash on Delivery</div>
                 </div>
                 <div>
-                    <div class="text-lg font-extrabold text-sky-300">64 Districts</div>
-                    <div class="text-slate-300">Nationwide Courier</div>
+                    <div class="text-lg font-extrabold text-sky-300" data-en="64 Districts" data-bn="৬৪ জেলায়">64 Districts</div>
+                    <div class="text-slate-300" data-en="Nationwide Courier" data-bn="হোম ডেলিভারি">Nationwide Courier</div>
                 </div>
             </div>
         </div>
@@ -51,12 +51,12 @@
                             <div class="w-full h-full flex items-center justify-center p-6 text-center font-serif text-xl font-bold">{{ hero_book.title }}</div>
                         {% endif %}
                     </div>
-                    <span class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">Spotlight Pick</span>
+                    <span class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold" data-en="Spotlight Pick" data-bn="সেরা পছন্দ">Spotlight Pick</span>
                     <h2 class="text-base font-bold text-white line-clamp-1 mt-0.5">{{ hero_book.title }}</h2>
                     <p class="text-xs text-slate-300">{{ hero_book.author.name }}</p>
                     <div class="mt-2 flex items-center justify-between">
                         <span class="text-lg font-extrabold text-emerald-300">{{ hero_book.effective_price|taka }}</span>
-                        <span class="text-xs font-semibold text-white group-hover:text-amber-300">View Details &rarr;</span>
+                        <span class="text-xs font-semibold text-white group-hover:text-amber-300" data-en="View Details →" data-bn="বিস্তারিত →">View Details &rarr;</span>
                     </div>
                 </a>
             </div>
@@ -68,16 +68,16 @@
 <section class="mb-14">
     <div class="flex items-end justify-between gap-4 mb-6">
         <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Curated Selection</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif mt-1">Trending &amp; Featured Books</h2>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400" data-en="Curated Selection" data-bn="বাছাইকৃত সংগ্রহ">Curated Selection</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-gray-100 font-serif mt-1" data-en="Trending & Featured Books" data-bn="জনপ্রিয় ও নির্বাচিত বই">Trending &amp; Featured Books</h2>
         </div>
-        <a href="{% url 'books:book_list' %}" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800 shrink-0">View all &rarr;</a>
+        <a href="{% url 'books:book_list' %}" class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline shrink-0" data-en="View all →" data-bn="সব দেখুন →">View all &rarr;</a>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {% for book in featured_books %}
             {% include "books/partials/book_card.html" with book=book %}
         {% empty %}
-            <p class="col-span-full text-slate-500 text-sm">No featured books yet.</p>
+            <p class="col-span-full text-slate-500 dark:text-slate-400 text-sm" data-en="No featured books yet." data-bn="এখনো কোনো নির্বাচিত বই নেই।">No featured books yet.</p>
         {% endfor %}
     </div>
 </section>
@@ -87,25 +87,25 @@
 <section class="mb-14">
     <div class="flex items-end justify-between gap-4 mb-6">
         <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Shop by Genre</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif mt-1">Book Categories</h2>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400" data-en="Shop by Genre" data-bn="বিষয়ভিত্তিক বই">Shop by Genre</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-gray-100 font-serif mt-1" data-en="Book Categories" data-bn="বইয়ের ক্যাটাগরি">Book Categories</h2>
         </div>
-        <a href="{% url 'books:book_list' %}" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800">All genres &rarr;</a>
+        <a href="{% url 'books:book_list' %}" class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline" data-en="All genres →" data-bn="সব ক্যাটাগরি →">All genres &rarr;</a>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         {% for category in categories %}
-            <a href="{% url 'books:book_list' %}?category={{ category.slug }}" class="group bg-white rounded-2xl border border-slate-200 p-5 hover:border-emerald-400 hover:shadow-md transition">
+            <a href="{% url 'books:book_list' %}?category={{ category.slug }}" class="group bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-5 hover:border-emerald-400 hover:shadow-md transition">
                 <div class="flex items-center justify-between">
-                    <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition">
+                    <span class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition">
                         {{ category.name|slice:":1"|upper }}
                     </span>
-                    <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
-                        {{ category.book_count }} book{{ category.book_count|pluralize }}
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 px-2.5 py-1 rounded-full">
+                        {{ category.book_count }} <span data-en="books" data-bn="টি বই">books</span>
                     </span>
                 </div>
-                <h3 class="mt-4 font-bold text-slate-900 group-hover:text-emerald-700 transition">{{ category.name }}</h3>
+                <h3 class="mt-4 font-bold text-slate-900 dark:text-gray-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">{{ category.name }}</h3>
                 {% if category.description %}
-                    <p class="mt-1 text-xs text-slate-500 line-clamp-2">{{ category.description }}</p>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{{ category.description }}</p>
                 {% endif %}
             </a>
         {% endfor %}
@@ -115,14 +115,18 @@
 
 <!-- Special Offers Banner & Discount Books -->
 {% if special_offers %}
-<section class="mb-14 rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 border border-amber-200/80 p-6 sm:p-8">
+<section class="mb-14 rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 dark:from-slate-800 dark:via-slate-800 dark:to-slate-800 border border-amber-200/80 dark:border-gray-700 p-6 sm:p-8">
     <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-            <span class="inline-block px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-bold uppercase tracking-wider">Limited Time Deals</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif mt-2">Special Offers &amp; Discounts</h2>
-            <p class="text-sm text-slate-600 mt-1">Save big on top titles — plus apply coupon <strong class="text-rose-700">BOOKNEST10</strong> at checkout!</p>
+            <span class="inline-block px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-bold uppercase tracking-wider" data-en="Limited Time Deals" data-bn="সীমিত সময়ের অফার">Limited Time Deals</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-gray-100 font-serif mt-2" data-en="Special Offers & Discounts" data-bn="বিশেষ অফার ও মূল্যছাড়">Special Offers &amp; Discounts</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                <span data-en="Save big on top titles — plus apply coupon" data-bn="সেরা বইগুলোতে আকর্ষণীয় ছাড় — সাথে ব্যবহার করুন কুপন">Save big on top titles — plus apply coupon</span>
+                <strong class="text-rose-700 dark:text-amber-400">BOOKNEST10</strong>
+                <span data-en="at checkout!" data-bn="চেকআউটের সময়!">at checkout!</span>
+            </p>
         </div>
-        <a href="{% url 'books:book_list' %}?offers=1" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">
+        <a href="{% url 'books:book_list' %}?offers=1" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition" data-en="All Deals →" data-bn="সব অফার →">
             All Deals &rarr;
         </a>
     </div>
@@ -138,10 +142,10 @@
 <section class="mb-14">
     <div class="flex items-end justify-between gap-4 mb-6">
         <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Fresh Arrivals</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif mt-1">Latest Releases</h2>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400" data-en="Fresh Arrivals" data-bn="নতুন সংযোজন">Fresh Arrivals</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-gray-100 font-serif mt-1" data-en="Latest Releases" data-bn="সর্বশেষ প্রকাশিত বই">Latest Releases</h2>
         </div>
-        <a href="{% url 'books:book_list' %}?sort=newest" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800">See newest &rarr;</a>
+        <a href="{% url 'books:book_list' %}?sort=newest" class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline" data-en="See newest →" data-bn="নতুন বই দেখুন →">See newest &rarr;</a>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {% for book in latest_books %}
@@ -155,24 +159,26 @@
 <section>
     <div class="flex items-end justify-between gap-4 mb-6">
         <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Celebrated Writers</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif mt-1">Featured Authors</h2>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400" data-en="Celebrated Writers" data-bn="জনপ্রিয় লেখকবৃন্দ">Celebrated Writers</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-gray-100 font-serif mt-1" data-en="Featured Authors" data-bn="বিশিষ্ট লেখক">Featured Authors</h2>
         </div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {% for author in authors %}
-            <a href="{% url 'books:book_list' %}?author={{ author.slug }}" class="bg-white rounded-2xl border border-slate-200 p-5 flex items-center gap-4 hover:border-emerald-400 hover:shadow-md transition">
+            <a href="{% url 'books:book_list' %}?author={{ author.slug }}" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-5 flex items-center gap-4 hover:border-emerald-400 hover:shadow-md transition">
                 {% if author.photo %}
-                    <img src="{{ author.photo.url }}" alt="{{ author.name }}" class="w-14 h-14 rounded-full object-cover shrink-0 border-2 border-emerald-100">
+                    <img src="{{ author.photo.url }}" alt="{{ author.name }}" class="w-14 h-14 rounded-full object-cover shrink-0 border-2 border-emerald-100 dark:border-emerald-800">
                 {% else %}
                     <div class="w-14 h-14 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-bold text-lg flex items-center justify-center shrink-0">
                         {{ author.name|slice:":1"|upper }}
                     </div>
                 {% endif %}
                 <div class="min-w-0">
-                    <h3 class="font-bold text-slate-900 truncate">{{ author.name }}</h3>
-                    <p class="text-xs text-slate-500 line-clamp-2 mt-0.5">{{ author.bio|default:"Explore published titles by this author." }}</p>
-                    <span class="inline-block mt-1.5 text-xs font-semibold text-emerald-700">{{ author.book_count }} title{{ author.book_count|pluralize }} &rarr;</span>
+                    <h3 class="font-bold text-slate-900 dark:text-gray-100 truncate">{{ author.name }}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">{{ author.bio|default:"Explore published titles by this author." }}</p>
+                    <span class="inline-block mt-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        {{ author.book_count }} <span data-en="titles →" data-bn="টি বই →">titles &rarr;</span>
+                    </span>
                 </div>
             </a>
         {% endfor %}

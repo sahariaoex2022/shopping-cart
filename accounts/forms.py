@@ -13,9 +13,9 @@ from .models import Address, Profile
 User = get_user_model()
 
 INPUT_CSS = (
-    'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm '
-    'text-slate-900 placeholder-slate-400 focus:border-emerald-500 '
-    'focus:outline-none focus:ring-2 focus:ring-emerald-200 transition'
+    'w-full rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-700 '
+    'px-3.5 py-2.5 text-sm text-slate-900 dark:text-gray-100 placeholder-slate-400 '
+    'focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 transition'
 )
 
 

@@ -2,66 +2,67 @@
 {% block title %}Create Account — BookNest{% endblock %}
 
 {% block content %}
-<div class="max-w-lg mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-7 sm:p-8">
-    <h1 class="text-2xl font-extrabold font-serif text-slate-900">Create Your BookNest Account</h1>
-    <p class="text-sm text-slate-500 mt-1">Join thousands of readers ordering books nationwide.</p>
+<div class="max-w-lg mx-auto bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm p-7 sm:p-8">
+    <h1 class="text-2xl font-extrabold font-serif text-slate-900 dark:text-gray-100" data-en="Create Your BookNest Account" data-bn="নতুন বুকনেস্ট অ্যাকাউন্ট তৈরি করুন">Create Your BookNest Account</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-en="Join thousands of readers ordering books nationwide." data-bn="সারাদেশের হাজারো পাঠকের সাথে যুক্ত হয়ে বই অর্ডার করুন।">Join thousands of readers ordering books nationwide.</p>
 
     <form method="post" class="mt-6 space-y-4">
         {% csrf_token %}
         {% if form.non_field_errors %}
-            <div class="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">{{ form.non_field_errors.0 }}</div>
+            <div class="rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 p-3 text-xs text-red-700 dark:text-red-300">{{ form.non_field_errors.0 }}</div>
         {% endif %}
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">First Name *</label>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="First Name *" data-bn="নামের প্রথম অংশ *">First Name *</label>
                 {{ form.first_name }}
-                {% if form.first_name.errors %}<p class="text-xs text-red-600 mt-1">{{ form.first_name.errors.0 }}</p>{% endif %}
+                {% if form.first_name.errors %}<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ form.first_name.errors.0 }}</p>{% endif %}
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Last Name</label>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Last Name" data-bn="নামের শেষ অংশ">Last Name</label>
                 {{ form.last_name }}
             </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Username *" data-bn="ইউজারনেম *">Username *</label>
                 {{ form.username }}
-                {% if form.username.errors %}<p class="text-xs text-red-600 mt-1">{{ form.username.errors.0 }}</p>{% endif %}
+                {% if form.username.errors %}<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ form.username.errors.0 }}</p>{% endif %}
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Phone Number" data-bn="মোবাইল নম্বর">Phone Number</label>
                 {{ form.phone }}
             </div>
         </div>
 
         <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Email Address *" data-bn="ইমেইল ঠিকানা *">Email Address *</label>
             {{ form.email }}
-            {% if form.email.errors %}<p class="text-xs text-red-600 mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+            {% if form.email.errors %}<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ form.email.errors.0 }}</p>{% endif %}
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Password *" data-bn="পাসওয়ার্ড *">Password *</label>
                 {{ form.password1 }}
-                {% if form.password1.errors %}<p class="text-xs text-red-600 mt-1">{{ form.password1.errors.0 }}</p>{% endif %}
+                {% if form.password1.errors %}<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ form.password1.errors.0 }}</p>{% endif %}
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm Password *</label>
+                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1" data-en="Confirm Password *" data-bn="পাসওয়ার্ড নিশ্চিত করুন *">Confirm Password *</label>
                 {{ form.password2 }}
-                {% if form.password2.errors %}<p class="text-xs text-red-600 mt-1">{{ form.password2.errors.0 }}</p>{% endif %}
+                {% if form.password2.errors %}<p class="text-xs text-red-600 dark:text-red-400 mt-1">{{ form.password2.errors.0 }}</p>{% endif %}
             </div>
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition" data-en="Create Account" data-bn="অ্যাকাউন্ট তৈরি করুন">
             Create Account
         </button>
     </form>
 
-    <p class="mt-6 text-center text-sm text-slate-600">
-        Already have an account? <a href="{% url 'accounts:login' %}" class="font-bold text-emerald-700 hover:underline">Sign In</a>
+    <p class="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+        <span data-en="Already have an account?" data-bn="ইতোমধ্যে অ্যাকাউন্ট আছে?">Already have an account?</span>
+        <a href="{% url 'accounts:login' %}" class="font-bold text-emerald-700 dark:text-emerald-400 hover:underline" data-en="Sign In" data-bn="লগইন করুন">Sign In</a>
     </p>
 </div>
 {% endblock %}

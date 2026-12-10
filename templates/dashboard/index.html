@@ -6,88 +6,88 @@
 {% block content %}
 <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
     <div>
-        <h1 class="text-2xl font-extrabold text-slate-900">Store Overview</h1>
-        <p class="text-sm text-slate-500">Live store metrics, recent orders, and inventory alerts.</p>
+        <h1 class="text-2xl font-extrabold text-slate-900 dark:text-gray-100" data-en="Store Overview" data-bn="স্টোর ওভারভিউ">Store Overview</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400" data-en="Live store metrics, recent orders, and inventory alerts." data-bn="স্টোরের পরিসংখ্যান, সাম্প্রতিক অর্ডার এবং স্টক সতর্কতা।">Live store metrics, recent orders, and inventory alerts.</p>
     </div>
-    <a href="{% url 'dashboard:book_create' %}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+    <a href="{% url 'dashboard:book_create' %}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm" data-en="+ Add New Book" data-bn="+ নতুন বই যোগ করুন">
         + Add New Book
     </a>
 </div>
 
 <!-- KPI Cards -->
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <span class="text-xs font-bold uppercase text-slate-400">Total Sales</span>
-        <div class="mt-2 text-3xl font-extrabold text-emerald-700">{{ total_sales|taka }}</div>
-        <span class="text-xs text-slate-500">Paid &amp; delivered orders</span>
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-5 shadow-sm">
+        <span class="text-xs font-bold uppercase text-slate-400" data-en="Total Sales" data-bn="মোট বিক্রয়">Total Sales</span>
+        <div class="mt-2 text-3xl font-extrabold text-emerald-700 dark:text-emerald-400">{{ total_sales|taka }}</div>
+        <span class="text-xs text-slate-500 dark:text-slate-400" data-en="Paid & delivered orders" data-bn="পরিশোধিত ও ডেলিভারি অর্ডার">Paid &amp; delivered orders</span>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <span class="text-xs font-bold uppercase text-slate-400">Total Orders</span>
-        <div class="mt-2 text-3xl font-extrabold text-slate-900">{{ total_orders }}</div>
-        <span class="text-xs text-amber-600 font-semibold">{{ pending_orders_count }} pending</span>
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-5 shadow-sm">
+        <span class="text-xs font-bold uppercase text-slate-400" data-en="Total Orders" data-bn="মোট অর্ডার">Total Orders</span>
+        <div class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">{{ total_orders }}</div>
+        <span class="text-xs text-amber-600 dark:text-amber-400 font-semibold">{{ pending_orders_count }} <span data-en="pending" data-bn="পেন্ডিং">pending</span></span>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <span class="text-xs font-bold uppercase text-slate-400">Total Books</span>
-        <div class="mt-2 text-3xl font-extrabold text-slate-900">{{ total_books }}</div>
-        <a href="{% url 'dashboard:book_list' %}" class="text-xs text-emerald-700 hover:underline font-semibold">Manage catalog &rarr;</a>
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-5 shadow-sm">
+        <span class="text-xs font-bold uppercase text-slate-400" data-en="Total Books" data-bn="মোট বই">Total Books</span>
+        <div class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">{{ total_books }}</div>
+        <a href="{% url 'dashboard:book_list' %}" class="text-xs text-emerald-700 dark:text-emerald-400 hover:underline font-semibold" data-en="Manage catalog →" data-bn="বই পরিচালনা করুন →">Manage catalog &rarr;</a>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <span class="text-xs font-bold uppercase text-slate-400">Total Customers</span>
-        <div class="mt-2 text-3xl font-extrabold text-slate-900">{{ total_customers }}</div>
-        <span class="text-xs text-slate-500">Registered readers</span>
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-5 shadow-sm">
+        <span class="text-xs font-bold uppercase text-slate-400" data-en="Total Customers" data-bn="মোট ক্রেতা">Total Customers</span>
+        <div class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">{{ total_customers }}</div>
+        <span class="text-xs text-slate-500 dark:text-slate-400" data-en="Registered readers" data-bn="নিবন্ধিত পাঠক">Registered readers</span>
     </div>
 </div>
 
 <!-- Order Status Summary -->
 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
     {% for code, label, count in status_summary %}
-        <a href="{% url 'dashboard:order_list' %}?status={{ code }}" class="bg-white rounded-xl border border-slate-200 p-3.5 text-center hover:border-emerald-400 transition">
-            <div class="text-xl font-extrabold text-slate-900">{{ count }}</div>
-            <div class="text-xs font-semibold text-slate-500 mt-0.5">{{ label }}</div>
+        <a href="{% url 'dashboard:order_list' %}?status={{ code }}" class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-gray-700 p-3.5 text-center hover:border-emerald-400 transition">
+            <div class="text-xl font-extrabold text-slate-900 dark:text-white">{{ count }}</div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">{{ label }}</div>
         </a>
     {% endfor %}
 </div>
 
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
     <!-- Recent Orders -->
-    <section class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <h2 class="font-bold text-slate-900">Recent Orders</h2>
-            <a href="{% url 'dashboard:order_list' %}" class="text-xs font-bold text-emerald-700 hover:underline">View All &rarr;</a>
+    <section class="xl:col-span-8 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-gray-700 flex items-center justify-between">
+            <h2 class="font-bold text-slate-900 dark:text-gray-100" data-en="Recent Orders" data-bn="সাম্প্রতিক অর্ডারসমূহ">Recent Orders</h2>
+            <a href="{% url 'dashboard:order_list' %}" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline" data-en="View All →" data-bn="সব দেখুন →">View All &rarr;</a>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                <thead class="bg-slate-50 dark:bg-slate-900 text-xs uppercase text-slate-500 dark:text-slate-400">
                     <tr>
-                        <th class="px-4 py-3">Order</th>
-                        <th class="px-4 py-3">Customer</th>
-                        <th class="px-4 py-3">Total</th>
-                        <th class="px-4 py-3">Payment</th>
-                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3" data-en="Order" data-bn="অর্ডার">Order</th>
+                        <th class="px-4 py-3" data-en="Customer" data-bn="ক্রেতা">Customer</th>
+                        <th class="px-4 py-3" data-en="Total" data-bn="মোট">Total</th>
+                        <th class="px-4 py-3" data-en="Payment" data-bn="পেমেন্ট">Payment</th>
+                        <th class="px-4 py-3" data-en="Status" data-bn="অবস্থা">Status</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-100 dark:divide-gray-700">
                     {% for order in recent_orders %}
-                        <tr class="hover:bg-slate-50">
+                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
                             <td class="px-4 py-3 font-bold">
-                                <a href="{% url 'dashboard:order_detail' order.order_number %}" class="text-emerald-700 hover:underline">{{ order.order_number }}</a>
+                                <a href="{% url 'dashboard:order_detail' order.order_number %}" class="text-emerald-700 dark:text-emerald-400 hover:underline">{{ order.order_number }}</a>
                             </td>
                             <td class="px-4 py-3">
-                                <div class="font-medium text-slate-900">{{ order.customer_name }}</div>
+                                <div class="font-medium text-slate-900 dark:text-gray-100">{{ order.customer_name }}</div>
                                 <div class="text-xs text-slate-400">{{ order.created_at|date:"M d, H:i" }}</div>
                             </td>
                             <td class="px-4 py-3 font-bold">{{ order.total_amount|taka }}</td>
                             <td class="px-4 py-3">
-                                <span class="px-2 py-0.5 rounded-full text-xs font-semibold {% if order.payment_status == 'PAID' %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-700{% endif %}">
+                                <span class="px-2 py-0.5 rounded-full text-xs font-semibold {% if order.payment_status == 'PAID' %}bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300{% else %}bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200{% endif %}">
                                     {{ order.get_payment_status_display }}
                                 </span>
                             </td>
                             <td class="px-4 py-3">
-                                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">{{ order.get_status_display }}</span>
+                                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">{{ order.get_status_display }}</span>
                             </td>
                         </tr>
                     {% empty %}
-                        <tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">No orders placed yet.</td></tr>
+                        <tr><td colspan="5" class="px-4 py-6 text-center text-slate-400" data-en="No orders placed yet." data-bn="এখনো কোনো অর্ডার আসেনি।">No orders placed yet.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -95,24 +95,24 @@
     </section>
 
     <!-- Low Stock Alerts -->
-    <section class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <h2 class="font-bold text-slate-900">Low-Stock Alerts</h2>
-            <a href="{% url 'dashboard:book_list' %}?stock=low" class="text-xs font-bold text-amber-700 hover:underline">Manage</a>
+    <section class="xl:col-span-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-gray-700 flex items-center justify-between">
+            <h2 class="font-bold text-slate-900 dark:text-gray-100" data-en="Low-Stock Alerts" data-bn="কম স্টক সতর্কতা">Low-Stock Alerts</h2>
+            <a href="{% url 'dashboard:book_list' %}?stock=low" class="text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline" data-en="Manage" data-bn="পরিচালনা">Manage</a>
         </div>
-        <div class="divide-y divide-slate-100">
+        <div class="divide-y divide-slate-100 dark:divide-gray-700">
             {% for book in low_stock_books %}
                 <div class="p-4 flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <a href="{% url 'dashboard:book_edit' book.pk %}" class="font-semibold text-sm text-slate-900 hover:text-emerald-700 block truncate">{{ book.title }}</a>
-                        <span class="text-xs text-slate-500">{{ book.author.name }}</span>
+                        <a href="{% url 'dashboard:book_edit' book.pk %}" class="font-semibold text-sm text-slate-900 dark:text-gray-100 hover:text-emerald-700 dark:hover:text-emerald-400 block truncate">{{ book.title }}</a>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">{{ book.author.name }}</span>
                     </div>
-                    <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold {% if book.stock == 0 %}bg-red-100 text-red-700{% else %}bg-amber-100 text-amber-800{% endif %}">
-                        {% if book.stock == 0 %}Out of stock{% else %}{{ book.stock }} left{% endif %}
+                    <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold {% if book.stock == 0 %}bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300{% else %}bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300{% endif %}">
+                        {% if book.stock == 0 %}<span data-en="Out of stock" data-bn="স্টক শেষ">Out of stock</span>{% else %}{{ book.stock }} <span data-en="left" data-bn="বাকি">left</span>{% endif %}
                     </span>
                 </div>
             {% empty %}
-                <p class="p-5 text-sm text-slate-500">All books are well stocked!</p>
+                <p class="p-5 text-sm text-slate-500 dark:text-slate-400" data-en="All books are well stocked!" data-bn="সব বই পর্যাপ্ত স্টকে আছে!">All books are well stocked!</p>
             {% endfor %}
         </div>
     </section>

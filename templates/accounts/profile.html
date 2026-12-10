@@ -6,24 +6,24 @@
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
     <!-- Profile Sidebar -->
     <aside class="lg:col-span-4 space-y-4">
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 text-center">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm p-6 text-center">
             {% if profile.avatar %}
-                <img src="{{ profile.avatar.url }}" alt="{{ user.username }}" class="w-24 h-24 rounded-full object-cover mx-auto border-4 border-emerald-100">
+                <img src="{{ profile.avatar.url }}" alt="{{ user.username }}" class="w-24 h-24 rounded-full object-cover mx-auto border-4 border-emerald-100 dark:border-emerald-800">
             {% else %}
                 <div class="w-24 h-24 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white text-3xl font-extrabold flex items-center justify-center mx-auto">
                     {{ user.username|slice:":1"|upper }}
                 </div>
             {% endif %}
-            <h1 class="mt-4 text-xl font-extrabold text-slate-900">{{ user.get_full_name|default:user.username }}</h1>
-            <p class="text-xs text-slate-500">@{{ user.username }} &middot; {{ user.email|default:"No email set" }}</p>
-            {% if profile.phone %}<p class="text-xs text-slate-600 mt-1">{{ profile.phone }}</p>{% endif %}
-            {% if profile.bio %}<p class="mt-3 text-xs text-slate-600 leading-relaxed">{{ profile.bio }}</p>{% endif %}
+            <h1 class="mt-4 text-xl font-extrabold text-slate-900 dark:text-gray-100">{{ user.get_full_name|default:user.username }}</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">@{{ user.username }} &middot; {{ user.email|default:"No email set" }}</p>
+            {% if profile.phone %}<p class="text-xs text-slate-600 dark:text-slate-300 mt-1">{{ profile.phone }}</p>{% endif %}
+            {% if profile.bio %}<p class="mt-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{{ profile.bio }}</p>{% endif %}
 
             <div class="mt-5 flex flex-col gap-2">
-                <a href="{% url 'accounts:profile_edit' %}" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Edit Profile</a>
-                <a href="{% url 'accounts:password_change' %}" class="w-full py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">Change Password</a>
+                <a href="{% url 'accounts:profile_edit' %}" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition" data-en="Edit Profile" data-bn="প্রোফাইল সম্পাদনা">Edit Profile</a>
+                <a href="{% url 'accounts:password_change' %}" class="w-full py-2.5 rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-gray-100 text-xs font-bold transition" data-en="Change Password" data-bn="পাসওয়ার্ড পরিবর্তন">Change Password</a>
                 {% if user.is_staff %}
-                    <a href="{% url 'dashboard:home' %}" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Open Admin Dashboard</a>
+                    <a href="{% url 'dashboard:home' %}" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 hover:bg-slate-800 text-white dark:text-slate-950 text-xs font-bold transition" data-en="Open Admin Dashboard" data-bn="অ্যাডমিন ড্যাশবোর্ড খুলুন">Open Admin Dashboard</a>
                 {% endif %}
             </div>
         </div>
@@ -31,58 +31,56 @@
 
     <!-- Addresses & Recent Orders -->
     <div class="lg:col-span-8 space-y-6">
-        <!-- Saved Addresses -->
-        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+        <section class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm p-6">
             <div class="flex items-center justify-between gap-4 mb-4">
-                <h2 class="text-lg font-bold text-slate-900">Saved Shipping Addresses</h2>
-                <a href="{% url 'accounts:address_add' %}" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">+ Add Address</a>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-gray-100" data-en="Saved Shipping Addresses" data-bn="সংরক্ষিত ডেলিভারি ঠিকানা">Saved Shipping Addresses</h2>
+                <a href="{% url 'accounts:address_add' %}" class="px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-xs font-bold" data-en="+ Add Address" data-bn="+ নতুন ঠিকানা">+ Add Address</a>
             </div>
             {% if addresses %}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {% for addr in addresses %}
-                        <div class="rounded-2xl border border-slate-200 p-4 text-xs space-y-1">
+                        <div class="rounded-2xl border border-slate-200 dark:border-gray-700 p-4 text-xs space-y-1">
                             <div class="flex items-center justify-between">
-                                <span class="font-bold text-slate-900 text-sm">{{ addr.label }}</span>
-                                {% if addr.is_default %}<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">Default</span>{% endif %}
+                                <span class="font-bold text-slate-900 dark:text-gray-100 text-sm">{{ addr.label }}</span>
+                                {% if addr.is_default %}<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold" data-en="Default" data-bn="ডিফল্ট">Default</span>{% endif %}
                             </div>
-                            <div class="font-semibold text-slate-700">{{ addr.full_name }}</div>
-                            <div class="text-slate-500">{{ addr.address_line }}, {{ addr.district }} {{ addr.postal_code }}</div>
-                            <div class="text-slate-500">{{ addr.phone }}</div>
+                            <div class="font-semibold text-slate-700 dark:text-slate-200">{{ addr.full_name }}</div>
+                            <div class="text-slate-500 dark:text-slate-400">{{ addr.address_line }}, {{ addr.district }} {{ addr.postal_code }}</div>
+                            <div class="text-slate-500 dark:text-slate-400">{{ addr.phone }}</div>
                             <div class="pt-2 flex gap-3">
-                                <a href="{% url 'accounts:address_edit' addr.pk %}" class="font-semibold text-emerald-700 hover:underline">Edit</a>
+                                <a href="{% url 'accounts:address_edit' addr.pk %}" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline" data-en="Edit" data-bn="সম্পাদনা">Edit</a>
                                 <form method="post" action="{% url 'accounts:address_delete' addr.pk %}">
                                     {% csrf_token %}
-                                    <button type="submit" class="font-semibold text-red-600 hover:underline">Delete</button>
+                                    <button type="submit" class="font-semibold text-red-600 dark:text-red-400 hover:underline" data-en="Delete" data-bn="মুছুন">Delete</button>
                                 </form>
                             </div>
                         </div>
                     {% endfor %}
                 </div>
             {% else %}
-                <p class="text-sm text-slate-500">No saved addresses yet.</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400" data-en="No saved addresses yet." data-bn="এখনো কোনো ঠিকানা সংরক্ষণ করা হয়নি।">No saved addresses yet.</p>
             {% endif %}
         </section>
 
-        <!-- Recent Orders -->
-        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+        <section class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm p-6">
             <div class="flex items-center justify-between gap-4 mb-4">
-                <h2 class="text-lg font-bold text-slate-900">Recent Orders</h2>
-                <a href="{% url 'orders:my_orders' %}" class="text-xs font-bold text-emerald-700 hover:underline">View All &rarr;</a>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-gray-100" data-en="Recent Orders" data-bn="সাম্প্রতিক অর্ডার">Recent Orders</h2>
+                <a href="{% url 'orders:my_orders' %}" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline" data-en="View All →" data-bn="সব দেখুন →">View All &rarr;</a>
             </div>
             {% if recent_orders %}
-                <div class="divide-y divide-slate-100">
+                <div class="divide-y divide-slate-100 dark:divide-gray-700">
                     {% for order in recent_orders %}
                         <div class="py-3 flex items-center justify-between gap-3 text-sm">
                             <div>
-                                <a href="{% url 'orders:order_detail' order.order_number %}" class="font-bold text-slate-900 hover:text-emerald-700">{{ order.order_number }}</a>
-                                <div class="text-xs text-slate-500">{{ order.created_at|date:"M d, Y" }} &middot; {{ order.get_status_display }} &middot; {{ order.get_payment_status_display }}</div>
+                                <a href="{% url 'orders:order_detail' order.order_number %}" class="font-bold text-slate-900 dark:text-gray-100 hover:text-emerald-700 dark:hover:text-emerald-400">{{ order.order_number }}</a>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">{{ order.created_at|date:"M d, Y" }} &middot; {{ order.get_status_display }} &middot; {{ order.get_payment_status_display }}</div>
                             </div>
-                            <strong class="text-slate-900">{{ order.total_amount|taka }}</strong>
+                            <strong class="text-slate-900 dark:text-white">{{ order.total_amount|taka }}</strong>
                         </div>
                     {% endfor %}
                 </div>
             {% else %}
-                <p class="text-sm text-slate-500">You haven't placed any orders yet.</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400" data-en="You haven't placed any orders yet." data-bn="আপনি এখনো কোনো অর্ডার করেননি।">You haven't placed any orders yet.</p>
             {% endif %}
         </section>
     </div>

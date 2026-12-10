@@ -6,10 +6,12 @@
 {% block content %}
 <div class="flex items-center justify-between gap-4 mb-6">
     <div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900">My Wishlist</h1>
-        <p class="text-sm text-slate-500 mt-1">{{ wishlist_items|length }} saved book{{ wishlist_items|length|pluralize }}</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900 dark:text-gray-100" data-en="My Wishlist" data-bn="আমার পছন্দের তালিকা">My Wishlist</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {{ wishlist_items|length }} <span data-en="saved books" data-bn="টি সংরক্ষিত বই">saved books</span>
+        </p>
     </div>
-    <a href="{% url 'books:book_list' %}" class="text-sm font-semibold text-emerald-700 hover:underline">Browse Catalog &rarr;</a>
+    <a href="{% url 'books:book_list' %}" class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline" data-en="Browse Catalog →" data-bn="বইসমূহ দেখুন →">Browse Catalog &rarr;</a>
 </div>
 
 {% if wishlist_items %}
@@ -19,10 +21,10 @@
         {% endfor %}
     </div>
 {% else %}
-    <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-lg mx-auto">
-        <h2 class="text-xl font-bold text-slate-900">Your wishlist is empty</h2>
-        <p class="text-sm text-slate-500 mt-2">Tap the heart icon on any book to save it for later.</p>
-        <a href="{% url 'books:book_list' %}" class="mt-5 inline-flex px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-12 text-center max-w-lg mx-auto">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-gray-100" data-en="Your wishlist is empty" data-bn="আপনার পছন্দের তালিকা খালি">Your wishlist is empty</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-2" data-en="Tap the heart icon on any book to save it for later." data-bn="যেকোনো বই সংরক্ষণ করতে হার্ট আইকনে ক্লিক করুন।">Tap the heart icon on any book to save it for later.</p>
+        <a href="{% url 'books:book_list' %}" class="mt-5 inline-flex px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold" data-en="Discover Books" data-bn="বই খুঁজুন">
             Discover Books
         </a>
     </div>

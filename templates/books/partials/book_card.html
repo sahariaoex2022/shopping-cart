@@ -1,7 +1,7 @@
 {% load cart_tags %}
-<article class="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-emerald-200 transition-all duration-200 flex flex-col overflow-hidden">
+<article class="group bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 shadow-sm hover:shadow-lg hover:border-emerald-200 dark:hover:border-emerald-600 transition-all duration-200 flex flex-col overflow-hidden">
     <!-- Cover Image -->
-    <div class="relative aspect-[3/4] bg-slate-100 overflow-hidden">
+    <div class="relative aspect-[3/4] bg-slate-100 dark:bg-slate-700 overflow-hidden">
         <a href="{{ book.get_absolute_url }}" class="block w-full h-full">
             {% if book.cover_image %}
                 <img
@@ -29,7 +29,7 @@
                 -{{ book.discount_percentage }}%
             </span>
         {% elif book.is_featured %}
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-bold shadow">
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-bold shadow" data-en="Featured" data-bn="বিশেষ নির্বাচিত">
                 Featured
             </span>
         {% endif %}
@@ -41,8 +41,8 @@
             <button
                 type="submit"
                 title="Toggle Wishlist"
-                class="w-8 h-8 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center transition
-                    {% if wishlisted_ids and book.id in wishlisted_ids %}text-rose-600{% else %}text-slate-500 hover:text-rose-600{% endif %}"
+                class="w-8 h-8 rounded-full bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 shadow flex items-center justify-center transition
+                    {% if wishlisted_ids and book.id in wishlisted_ids %}text-rose-600{% else %}text-slate-500 dark:text-slate-300 hover:text-rose-600{% endif %}"
             >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="{% if wishlisted_ids and book.id in wishlisted_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -54,49 +54,55 @@
     <!-- Book Body -->
     <div class="p-4 flex-1 flex flex-col">
         {% if book.category %}
-            <a href="{% url 'books:book_list' %}?category={{ book.category.slug }}" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 hover:underline">
+            <a href="{% url 'books:book_list' %}?category={{ book.category.slug }}" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 hover:underline">
                 {{ book.category.name }}
             </a>
         {% endif %}
 
-        <h3 class="mt-1 text-base font-bold text-slate-900 leading-snug line-clamp-2">
-            <a href="{{ book.get_absolute_url }}" class="hover:text-emerald-700 transition">{{ book.title }}</a>
+        <h3 class="mt-1 text-base font-bold text-slate-900 dark:text-gray-100 leading-snug line-clamp-2">
+            <a href="{{ book.get_absolute_url }}" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition">{{ book.title }}</a>
         </h3>
-        <p class="text-xs text-slate-500 mt-0.5 truncate">{{ book.author.name }}</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">{{ book.author.name }}</p>
 
         <!-- Price & Stock -->
         <div class="mt-3 flex items-baseline justify-between gap-2">
             <div class="flex items-baseline gap-2">
-                <span class="text-lg font-extrabold text-slate-900">{{ book.effective_price|taka }}</span>
+                <span class="text-lg font-extrabold text-slate-900 dark:text-white">{{ book.effective_price|taka }}</span>
                 {% if book.has_discount %}
                     <span class="text-xs text-slate-400 line-through">{{ book.regular_price|taka }}</span>
                 {% endif %}
             </div>
             {% if book.stock == 0 %}
-                <span class="text-[11px] font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">Out of Stock</span>
+                <span class="text-[11px] font-semibold text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/60 px-2 py-0.5 rounded-full" data-en="Out of Stock" data-bn="স্টকে নেই">Out of Stock</span>
             {% elif book.stock <= 5 %}
-                <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">{{ book.stock }} left</span>
+                <span class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full">
+                    {{ book.stock }} <span data-en="left" data-bn="টি বাকি">left</span>
+                </span>
             {% else %}
-                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">In Stock</span>
+                <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full" data-en="In Stock" data-bn="স্টকে আছে">In Stock</span>
             {% endif %}
         </div>
 
         <!-- Add to Cart -->
-        <form method="post" action="{% url 'cart:add_to_cart' book.id %}" class="mt-4 pt-3 border-t border-slate-100">
+        <form method="post" action="{% url 'cart:add_to_cart' book.id %}" class="mt-4 pt-3 border-t border-slate-100 dark:border-gray-700">
             {% csrf_token %}
             <input type="hidden" name="quantity" value="1">
             <button
                 type="submit"
                 {% if book.stock == 0 %}disabled{% endif %}
                 class="w-full py-2 px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5
-                    {% if book.stock == 0 %}bg-slate-200 text-slate-500 cursor-not-allowed{% else %}bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm{% endif %}"
+                    {% if book.stock == 0 %}bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed{% else %}bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm{% endif %}"
             >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="9" cy="21" r="1"></circle>
                     <circle cx="20" cy="21" r="1"></circle>
                     <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
                 </svg>
-                <span>{% if book.stock == 0 %}Out of Stock{% else %}Add to Cart{% endif %}</span>
+                {% if book.stock == 0 %}
+                    <span data-en="Out of Stock" data-bn="স্টকে নেই">Out of Stock</span>
+                {% else %}
+                    <span data-en="Add to Cart" data-bn="কার্টে যোগ করুন">Add to Cart</span>
+                {% endif %}
             </button>
         </form>
     </div>

@@ -4,49 +4,49 @@
 {% block title %}Payment Result — BookNest{% endblock %}
 
 {% block content %}
-<div class="max-w-lg mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center">
+<div class="max-w-lg mx-auto bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm p-8 text-center">
     {% if success %}
-        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold mb-4">&#10003;</div>
-        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-2">
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold mb-4">&#10003;</div>
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-2" data-en="Server-Side Validated via SSLCommerz" data-bn="SSLCommerz সার্ভারে যাচাইকৃত">
             Server-Side Validated via SSLCommerz
         </span>
-        <h1 class="text-2xl font-extrabold text-slate-900">Payment Verified!</h1>
+        <h1 class="text-2xl font-extrabold text-slate-900 dark:text-gray-100" data-en="Payment Verified!" data-bn="পেমেন্ট সফলভাবে যাচাই হয়েছে!">Payment Verified!</h1>
     {% else %}
-        <div class="w-14 h-14 mx-auto rounded-full bg-red-100 text-red-700 flex items-center justify-center text-2xl font-bold mb-4">!</div>
-        <h1 class="text-2xl font-extrabold text-slate-900">Payment Not Completed</h1>
+        <div class="w-14 h-14 mx-auto rounded-full bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-400 flex items-center justify-center text-2xl font-bold mb-4">!</div>
+        <h1 class="text-2xl font-extrabold text-slate-900 dark:text-gray-100" data-en="Payment Not Completed" data-bn="পেমেন্ট সম্পন্ন হয়নি">Payment Not Completed</h1>
     {% endif %}
 
-    <p class="mt-2 text-sm text-slate-600">{{ message }}</p>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ message }}</p>
 
     {% if order %}
-        <div class="mt-5 rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm space-y-1.5 text-left">
-            <div class="flex justify-between"><span class="text-slate-500">Order Number:</span><strong>{{ order.order_number }}</strong></div>
+        <div class="mt-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-gray-700 p-4 text-sm space-y-1.5 text-left">
+            <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400" data-en="Order Number:" data-bn="অর্ডার নম্বর:">Order Number:</span><strong>{{ order.order_number }}</strong></div>
             {% if payment %}
-                <div class="flex justify-between"><span class="text-slate-500">Transaction ID:</span><code class="font-mono text-xs">{{ payment.transaction_id }}</code></div>
+                <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400" data-en="Transaction ID:" data-bn="ট্রানজেকশন আইডি:">Transaction ID:</span><code class="font-mono text-xs">{{ payment.transaction_id }}</code></div>
                 {% if payment.val_id %}
-                    <div class="flex justify-between gap-4"><span class="text-slate-500 shrink-0">Validation ID:</span><code class="font-mono text-xs truncate">{{ payment.val_id }}</code></div>
+                    <div class="flex justify-between gap-4"><span class="text-slate-500 dark:text-slate-400 shrink-0" data-en="Validation ID:" data-bn="ভ্যালিডেশন আইডি:">Validation ID:</span><code class="font-mono text-xs truncate">{{ payment.val_id }}</code></div>
                 {% endif %}
                 {% if payment.card_type %}
-                    <div class="flex justify-between"><span class="text-slate-500">Payment Channel:</span><strong>{{ payment.card_type }}</strong></div>
+                    <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400" data-en="Payment Channel:" data-bn="পেমেন্ট মাধ্যম:">Payment Channel:</span><strong>{{ payment.card_type }}</strong></div>
                 {% endif %}
             {% endif %}
-            <div class="flex justify-between"><span class="text-slate-500">Amount:</span><strong>{{ order.total_amount|taka }}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Payment Status:</span><strong>{{ order.get_payment_status_display }}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-500">Order Status:</span><strong>{{ order.get_status_display }}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400" data-en="Amount:" data-bn="টাকার পরিমাণ:">Amount:</span><strong>{{ order.total_amount|taka }}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400" data-en="Payment Status:" data-bn="পেমেন্ট অবস্থা:">Payment Status:</span><strong>{{ order.get_payment_status_display }}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400" data-en="Order Status:" data-bn="অর্ডারের অবস্থা:">Order Status:</span><strong>{{ order.get_status_display }}</strong></div>
         </div>
     {% endif %}
 
     <div class="mt-6 flex flex-wrap justify-center gap-3">
         {% if order %}
-            <a href="{% url 'orders:order_detail' order.order_number %}" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+            <a href="{% url 'orders:order_detail' order.order_number %}" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold" data-en="View Order Details" data-bn="অর্ডার বিস্তারিত দেখুন">
                 View Order Details
             </a>
         {% else %}
-            <a href="{% url 'orders:my_orders' %}" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+            <a href="{% url 'orders:my_orders' %}" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold" data-en="View My Orders" data-bn="আমার অর্ডার দেখুন">
                 View My Orders
             </a>
         {% endif %}
-        <a href="{% url 'books:home' %}" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-sm font-semibold text-slate-700">
+        <a href="{% url 'books:home' %}" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-sm font-semibold text-slate-700 dark:text-gray-100" data-en="Continue Shopping" data-bn="কেনাকাটা চালিয়ে যান">
             Continue Shopping
         </a>
     </div>

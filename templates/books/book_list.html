@@ -6,19 +6,21 @@
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
     <div>
-        <nav class="text-xs text-slate-500 mb-1 flex items-center gap-1.5">
-            <a href="{% url 'books:home' %}" class="hover:text-emerald-600">Home</a>
+        <nav class="text-xs text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1.5">
+            <a href="{% url 'books:home' %}" class="hover:text-emerald-600" data-en="Home" data-bn="হোম">Home</a>
             <span>&rsaquo;</span>
-            <span class="text-slate-700 font-medium">Books</span>
+            <span class="text-slate-700 dark:text-slate-200 font-medium" data-en="Books" data-bn="বইসমূহ">Books</span>
         </nav>
-        <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900">
-            {% if selected_category %}{{ selected_category.name }} Books
-            {% elif selected_author %}Books by {{ selected_author.name }}
-            {% elif offers_only %}Special Offers &amp; Discounts
-            {% elif query %}Search Results for "{{ query }}"
-            {% else %}All Books Catalog{% endif %}
+        <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900 dark:text-gray-100">
+            {% if selected_category %}{{ selected_category.name }}
+            {% elif selected_author %}{{ selected_author.name }}
+            {% elif offers_only %}<span data-en="Special Offers & Discounts" data-bn="বিশেষ অফার ও মূল্যছাড়">Special Offers &amp; Discounts</span>
+            {% elif query %}<span data-en="Search Results" data-bn="অনুসন্ধানের ফলাফল">Search Results</span>: "{{ query }}"
+            {% else %}<span data-en="All Books Catalog" data-bn="সব বইয়ের তালিকা">All Books Catalog</span>{% endif %}
         </h1>
-        <p class="text-sm text-slate-500 mt-1">Showing {{ total_results }} book{{ total_results|pluralize }}</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <span data-en="Showing" data-bn="মোট পাওয়া গেছে">Showing</span> {{ total_results }} <span data-en="books" data-bn="টি বই">books</span>
+        </p>
     </div>
 
     <!-- Sort Control -->
@@ -29,47 +31,49 @@
         {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
         {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
         {% if offers_only %}<input type="hidden" name="offers" value="1">{% endif %}
-        <label for="sortSelect" class="text-xs font-semibold text-slate-600">Sort by:</label>
+        <label for="sortSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-300" data-en="Sort by:" data-bn="সাজান:">Sort by:</label>
         <select
             id="sortSelect"
             name="sort"
             onchange="this.form.submit()"
-            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 focus:border-emerald-500 focus:outline-none"
+            class="rounded-xl border border-slate-300 dark:border-gray-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm font-medium text-slate-700 dark:text-gray-100 focus:border-emerald-500 focus:outline-none"
         >
-            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Releases</option>
-            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
-            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
-            <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title: A to Z</option>
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %} data-en="Newest Releases" data-bn="নতুন প্রকাশিত">Newest Releases</option>
+            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %} data-en="Price: Low to High" data-bn="মূল্য: কম থেকে বেশি">Price: Low to High</option>
+            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %} data-en="Price: High to Low" data-bn="মূল্য: বেশি থেকে কম">Price: High to Low</option>
+            <option value="title" {% if sort_by == 'title' %}selected{% endif %} data-en="Title: A to Z" data-bn="নাম অনুযায়ী (A-Z)">Title: A to Z</option>
         </select>
     </form>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <!-- Filter Sidebar -->
-    <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+    <aside class="lg:col-span-3 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-5 shadow-sm">
         <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-slate-900">Filter Books</h2>
-            <a href="{% url 'books:book_list' %}" class="text-xs font-semibold text-emerald-700 hover:underline">Reset</a>
+            <h2 class="text-base font-bold text-slate-900 dark:text-gray-100" data-en="Filter Books" data-bn="বই ফিল্টার করুন">Filter Books</h2>
+            <a href="{% url 'books:book_list' %}" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline" data-en="Reset" data-bn="রিসেট">Reset</a>
         </div>
 
         <form method="get" class="space-y-4">
             <input type="hidden" name="sort" value="{{ sort_by }}">
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Keyword / Title / Author / ISBN</label>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-en="Keyword / Title / Author / ISBN" data-bn="বই, লেখক বা ISBN">Keyword / Title / Author / ISBN</label>
                 <input
                     type="search"
                     name="q"
                     value="{{ query }}"
                     placeholder="e.g. Clean Code, ISBN..."
-                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                    data-en-placeholder="e.g. Clean Code, ISBN..."
+                    data-bn-placeholder="যেমন: হিমু, Clean Code, ISBN..."
+                    class="w-full rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-gray-100 focus:border-emerald-500 focus:outline-none"
                 >
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Category</label>
-                <select name="category" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-                    <option value="">All Categories</option>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-en="Category" data-bn="ক্যাটাগরি">Category</label>
+                <select name="category" class="w-full rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-gray-100 focus:border-emerald-500 focus:outline-none">
+                    <option value="" data-en="All Categories" data-bn="সব ক্যাটাগরি">All Categories</option>
                     {% for cat in categories %}
                         <option value="{{ cat.slug }}" {% if category_slug == cat.slug %}selected{% endif %}>
                             {{ cat.name }} ({{ cat.book_count }})
@@ -79,9 +83,9 @@
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Author</label>
-                <select name="author" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-                    <option value="">All Authors</option>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-en="Author" data-bn="লেখক">Author</label>
+                <select name="author" class="w-full rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-gray-100 focus:border-emerald-500 focus:outline-none">
+                    <option value="" data-en="All Authors" data-bn="সব লেখক">All Authors</option>
                     {% for a in authors %}
                         <option value="{{ a.slug }}" {% if author_slug == a.slug %}selected{% endif %}>
                             {{ a.name }} ({{ a.book_count }})
@@ -91,7 +95,7 @@
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Price Range (৳ BDT)</label>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-en="Price Range (৳ BDT)" data-bn="মূল্য সীমা (৳ টাকা)">Price Range (৳ BDT)</label>
                 <div class="grid grid-cols-2 gap-2">
                     <input
                         type="number"
@@ -99,7 +103,9 @@
                         value="{{ min_price }}"
                         min="0"
                         placeholder="Min"
-                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                        data-en-placeholder="Min"
+                        data-bn-placeholder="সর্বনিম্ন"
+                        class="w-full rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-gray-100 focus:border-emerald-500 focus:outline-none"
                     >
                     <input
                         type="number"
@@ -107,17 +113,19 @@
                         value="{{ max_price }}"
                         min="0"
                         placeholder="Max"
-                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                        data-en-placeholder="Max"
+                        data-bn-placeholder="সর্বোচ্চ"
+                        class="w-full rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-gray-100 focus:border-emerald-500 focus:outline-none"
                     >
                 </div>
             </div>
 
-            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
                 <input type="checkbox" name="offers" value="1" {% if offers_only %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                <span>Discount / Special Offers only</span>
+                <span data-en="Discount / Special Offers only" data-bn="শুধুমাত্র ছাড়যুক্ত বই">Discount / Special Offers only</span>
             </label>
 
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition" data-en="Apply Filters" data-bn="ফিল্টার প্রয়োগ করুন">
                 Apply Filters
             </button>
         </form>
@@ -136,25 +144,25 @@
             {% if page_obj.has_other_pages %}
                 <nav class="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
                     {% if page_obj.has_previous %}
-                        <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&category={{ category_slug }}&author={{ author_slug }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ sort_by }}{% if offers_only %}&offers=1{% endif %}" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium hover:bg-slate-100">
+                        <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&category={{ category_slug }}&author={{ author_slug }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ sort_by }}{% if offers_only %}&offers=1{% endif %}" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-gray-700 bg-white dark:bg-slate-800 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-700" data-en="← Prev" data-bn="← পূর্ববর্তী">
                             &larr; Prev
                         </a>
                     {% endif %}
-                    <span class="px-4 py-2 text-sm font-semibold text-slate-600">
-                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    <span class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
+                        <span data-en="Page" data-bn="পৃষ্ঠা">Page</span> {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
                     </span>
                     {% if page_obj.has_next %}
-                        <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&category={{ category_slug }}&author={{ author_slug }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ sort_by }}{% if offers_only %}&offers=1{% endif %}" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium hover:bg-slate-100">
+                        <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&category={{ category_slug }}&author={{ author_slug }}&min_price={{ min_price }}&max_price={{ max_price }}&sort={{ sort_by }}{% if offers_only %}&offers=1{% endif %}" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-gray-700 bg-white dark:bg-slate-800 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-700" data-en="Next →" data-bn="পরবর্তী →">
                             Next &rarr;
                         </a>
                     {% endif %}
                 </nav>
             {% endif %}
         {% else %}
-            <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-                <h2 class="text-xl font-bold text-slate-900">No books matched your filters</h2>
-                <p class="text-sm text-slate-500 mt-2">Try clearing some filters or searching with another keyword.</p>
-                <a href="{% url 'books:book_list' %}" class="mt-5 inline-flex px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 p-12 text-center">
+                <h2 class="text-xl font-bold text-slate-900 dark:text-gray-100" data-en="No books matched your filters" data-bn="কোনো বই পাওয়া যায়নি">No books matched your filters</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2" data-en="Try clearing some filters or searching with another keyword." data-bn="অন্য কীওয়ার্ড দিয়ে চেষ্টা করুন অথবা ফিল্টার রিসেট করুন।">Try clearing some filters or searching with another keyword.</p>
+                <a href="{% url 'books:book_list' %}" class="mt-5 inline-flex px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold" data-en="View All Books" data-bn="সব বই দেখুন">
                     View All Books
                 </a>
             </div>

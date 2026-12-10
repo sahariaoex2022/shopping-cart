@@ -4,37 +4,37 @@
 {% block title %}Shopping Cart — BookNest{% endblock %}
 
 {% block content %}
-<nav class="text-xs text-slate-500 mb-4 flex items-center gap-1.5">
-    <a href="{% url 'books:home' %}" class="hover:text-emerald-600">Home</a>
+<nav class="text-xs text-slate-500 dark:text-slate-400 mb-4 flex items-center gap-1.5">
+    <a href="{% url 'books:home' %}" class="hover:text-emerald-600" data-en="Home" data-bn="হোম">Home</a>
     <span>&rsaquo;</span>
-    <span class="text-slate-700 font-medium">Shopping Cart</span>
+    <span class="text-slate-700 dark:text-slate-200 font-medium" data-en="Shopping Cart" data-bn="শপিং কার্ট">Shopping Cart</span>
 </nav>
 
 <div class="mb-6">
-    <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900">Shopping Cart</h1>
-    <p class="mt-1 text-sm text-slate-500">
+    <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900 dark:text-gray-100" data-en="Shopping Cart" data-bn="শপিং কার্ট">Shopping Cart</h1>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
         {% if items %}
-            {{ unique_book_count }} title{{ unique_book_count|pluralize }} in your cart ({{ total_items }} item{{ total_items|pluralize }})
+            {{ unique_book_count }} <span data-en="titles in your cart" data-bn="টি বই কার্টে রয়েছে">titles in your cart</span> ({{ total_items }} <span data-en="items" data-bn="কপি">items</span>)
         {% else %}
-            Your shopping cart is currently empty.
+            <span data-en="Your shopping cart is currently empty." data-bn="আপনার শপিং কার্ট বর্তমানে খালি রয়েছে।">Your shopping cart is currently empty.</span>
         {% endif %}
     </p>
 </div>
 
 {% if items %}
     {% if has_stock_issues %}
-        <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+        <div class="mb-5 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-200" data-en="Some items in your cart exceed available stock. Please adjust quantities before proceeding to checkout." data-bn="আপনার কার্টের কিছু বইয়ের পরিমাণ বর্তমান স্টকের চেয়ে বেশি রয়েছে। চেকআউটের আগে অনুগ্রহ করে পরিমাণ সংশোধন করুন।">
             Some items in your cart exceed available stock. Please adjust quantities before proceeding to checkout.
         </div>
     {% endif %}
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Cart Items -->
-        <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="divide-y divide-slate-100">
+        <section class="lg:col-span-8 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 shadow-sm overflow-hidden">
+            <div class="divide-y divide-slate-100 dark:divide-gray-700">
                 {% for item in items %}
                     <article class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-                        <a href="{{ item.book.get_absolute_url }}" class="w-20 h-28 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 block">
+                        <a href="{{ item.book.get_absolute_url }}" class="w-20 h-28 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-gray-700 shrink-0 block">
                             {% if item.book.cover_image %}
                                 <img src="{{ item.book.cover_image.url }}" alt="{{ item.book.title }}" class="w-full h-full object-cover">
                             {% else %}
@@ -45,39 +45,41 @@
                         </a>
 
                         <div class="flex-1 min-w-0">
-                            <h2 class="text-base font-bold text-slate-900">
-                                <a href="{{ item.book.get_absolute_url }}" class="hover:text-emerald-700">{{ item.book.title }}</a>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-gray-100">
+                                <a href="{{ item.book.get_absolute_url }}" class="hover:text-emerald-700 dark:hover:text-emerald-400">{{ item.book.title }}</a>
                             </h2>
-                            <p class="text-xs text-slate-500 mt-0.5">{{ item.book.author.name }}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ item.book.author.name }}</p>
 
                             <div class="mt-2 flex flex-wrap items-center gap-2">
-                                <span class="text-sm font-bold text-slate-800">{{ item.unit_price|taka }}</span>
+                                <span class="text-sm font-bold text-slate-800 dark:text-gray-100">{{ item.unit_price|taka }}</span>
                                 {% if item.book.has_discount %}
                                     <span class="text-xs text-slate-400 line-through">{{ item.book.regular_price|taka }}</span>
                                 {% endif %}
                                 {% if item.book.stock == 0 %}
-                                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700">Out of Stock</span>
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300" data-en="Out of Stock" data-bn="স্টকে নেই">Out of Stock</span>
                                 {% elif item.book.stock <= 5 %}
-                                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700">Only {{ item.book.stock }} left</span>
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
+                                        <span data-en="Only" data-bn="মাত্র">Only</span> {{ item.book.stock }} <span data-en="left" data-bn="টি বাকি">left</span>
+                                    </span>
                                 {% else %}
-                                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">In Stock</span>
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300" data-en="In Stock" data-bn="স্টকে আছে">In Stock</span>
                                 {% endif %}
                             </div>
 
                             {% if item.exceeds_stock %}
-                                <p class="mt-1.5 text-xs font-semibold text-red-600">
-                                    Only {{ item.book.stock }} available in stock.
+                                <p class="mt-1.5 text-xs font-semibold text-red-600 dark:text-red-400">
+                                    <span data-en="Only" data-bn="সর্বোচ্চ">Only</span> {{ item.book.stock }} <span data-en="available in stock." data-bn="টি স্টকে আছে।">available in stock.</span>
                                 </p>
                             {% endif %}
                         </div>
 
                         <!-- Quantity Stepper -->
                         <div class="flex items-center justify-between sm:justify-end gap-4">
-                            <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+                            <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-gray-600 bg-slate-50 dark:bg-slate-700 overflow-hidden">
                                 <form method="post" action="{% url 'cart:update_cart_item' item.id %}">
                                     {% csrf_token %}
                                     <input type="hidden" name="quantity" value="{{ item.quantity|add:'-1' }}">
-                                    <button type="submit" class="w-8 h-9 flex items-center justify-center text-slate-700 hover:bg-slate-200 disabled:opacity-40 font-bold" {% if item.quantity <= 1 %}disabled{% endif %}>&minus;</button>
+                                    <button type="submit" class="w-8 h-9 flex items-center justify-center text-slate-700 dark:text-gray-100 hover:bg-slate-200 dark:hover:bg-slate-600 disabled:opacity-40 font-bold" {% if item.quantity <= 1 %}disabled{% endif %}>&minus;</button>
                                 </form>
 
                                 <form method="post" action="{% url 'cart:update_cart_item' item.id %}">
@@ -89,7 +91,7 @@
                                         min="1"
                                         {% if item.book.stock > 0 %}max="{{ item.book.stock }}"{% endif %}
                                         onchange="this.form.submit()"
-                                        class="w-12 h-9 text-center text-sm font-bold text-slate-900 bg-white border-x border-slate-200 focus:outline-none"
+                                        class="w-12 h-9 text-center text-sm font-bold text-slate-900 dark:text-gray-100 bg-white dark:bg-slate-800 border-x border-slate-200 dark:border-gray-600 focus:outline-none"
                                         required
                                     >
                                 </form>
@@ -97,15 +99,15 @@
                                 <form method="post" action="{% url 'cart:update_cart_item' item.id %}">
                                     {% csrf_token %}
                                     <input type="hidden" name="quantity" value="{{ item.quantity|add:'1' }}">
-                                    <button type="submit" class="w-8 h-9 flex items-center justify-center text-slate-700 hover:bg-slate-200 disabled:opacity-40 font-bold" {% if item.quantity >= item.book.stock %}disabled{% endif %}>+</button>
+                                    <button type="submit" class="w-8 h-9 flex items-center justify-center text-slate-700 dark:text-gray-100 hover:bg-slate-200 dark:hover:bg-slate-600 disabled:opacity-40 font-bold" {% if item.quantity >= item.book.stock %}disabled{% endif %}>+</button>
                                 </form>
                             </div>
 
                             <div class="text-right min-w-[92px]">
-                                <div class="text-base font-extrabold text-slate-900">{{ item.subtotal|taka }}</div>
+                                <div class="text-base font-extrabold text-slate-900 dark:text-white">{{ item.subtotal|taka }}</div>
                                 <form method="post" action="{% url 'cart:remove_cart_item' item.id %}" class="mt-1">
                                     {% csrf_token %}
-                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-700">Remove</button>
+                                    <button type="submit" class="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline" data-en="Remove" data-bn="মুছে ফেলুন">Remove</button>
                                 </form>
                             </div>
                         </div>
@@ -113,13 +115,13 @@
                 {% endfor %}
             </div>
 
-            <div class="px-5 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                <a href="{% url 'books:book_list' %}" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+            <div class="px-5 py-4 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-gray-700 flex flex-wrap items-center justify-between gap-3">
+                <a href="{% url 'books:book_list' %}" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-gray-100 hover:bg-slate-100 dark:hover:bg-slate-700 transition" data-en="← Continue Shopping" data-bn="← বই কেনা চালিয়ে যান">
                     &larr; Continue Shopping
                 </a>
                 <form method="post" action="{% url 'cart:clear_cart' %}">
                     {% csrf_token %}
-                    <button type="submit" class="px-4 py-2 rounded-xl border border-red-200 bg-red-50 text-sm font-semibold text-red-700 hover:bg-red-100 transition">
+                    <button type="submit" class="px-4 py-2 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/50 text-sm font-semibold text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/60 transition" data-en="Clear Cart" data-bn="কার্ট খালি করুন">
                         Clear Cart
                     </button>
                 </form>
@@ -127,20 +129,20 @@
         </section>
 
         <!-- Order Summary -->
-        <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sticky top-24">
-            <h2 class="text-lg font-bold text-slate-900 mb-4">Order Summary</h2>
+        <aside class="lg:col-span-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-gray-700 shadow-sm p-6 sticky top-24">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-gray-100 mb-4" data-en="Order Summary" data-bn="মূল্য বিবরণী">Order Summary</h2>
 
             <!-- Coupon Form -->
-            <div class="mb-5 pb-5 border-b border-slate-200">
+            <div class="mb-5 pb-5 border-b border-slate-200 dark:border-gray-700">
                 {% if coupon %}
-                    <div class="flex items-center justify-between rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs">
+                    <div class="flex items-center justify-between rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-3.5 py-2.5 text-xs">
                         <div>
-                            <span class="font-bold text-emerald-800">Coupon: {{ coupon.code }}</span>
-                            <span class="block text-emerald-700">Saving {{ coupon_discount|taka }}</span>
+                            <span class="font-bold text-emerald-800 dark:text-emerald-300"><span data-en="Coupon:" data-bn="কুপন:">Coupon:</span> {{ coupon.code }}</span>
+                            <span class="block text-emerald-700 dark:text-emerald-400"><span data-en="Saving" data-bn="সাশ্রয়">Saving</span> {{ coupon_discount|taka }}</span>
                         </div>
                         <form method="post" action="{% url 'cart:remove_coupon' %}">
                             {% csrf_token %}
-                            <button type="submit" class="font-bold text-red-600 hover:underline">Remove</button>
+                            <button type="submit" class="font-bold text-red-600 dark:text-red-400 hover:underline" data-en="Remove" data-bn="মুছুন">Remove</button>
                         </form>
                     </div>
                 {% else %}
@@ -150,68 +152,70 @@
                             type="text"
                             name="code"
                             placeholder="Promo code (e.g. BOOKNEST10)"
-                            class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs uppercase focus:border-emerald-500 focus:outline-none"
+                            data-en-placeholder="Promo code (e.g. BOOKNEST10)"
+                            data-bn-placeholder="কুপন কোড (যেমন: BOOKNEST10)"
+                            class="flex-1 rounded-xl border border-slate-300 dark:border-gray-600 bg-white dark:bg-slate-700 px-3 py-2 text-xs uppercase text-slate-900 dark:text-gray-100 focus:border-emerald-500 focus:outline-none"
                         >
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Apply</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-700 text-white text-xs font-semibold" data-en="Apply" data-bn="প্রয়োগ">Apply</button>
                     </form>
                 {% endif %}
             </div>
 
             <div class="space-y-2.5 text-sm">
-                <div class="flex justify-between text-slate-600">
-                    <span>Subtotal</span>
-                    <strong class="text-slate-900">{{ cart_total|taka }}</strong>
+                <div class="flex justify-between text-slate-600 dark:text-slate-300">
+                    <span data-en="Subtotal" data-bn="উপ-মোট">Subtotal</span>
+                    <strong class="text-slate-900 dark:text-white">{{ cart_total|taka }}</strong>
                 </div>
                 {% if coupon_discount > 0 %}
-                    <div class="flex justify-between text-emerald-700">
-                        <span>Coupon Discount</span>
+                    <div class="flex justify-between text-emerald-700 dark:text-emerald-400">
+                        <span data-en="Coupon Discount" data-bn="কুপন ছাড়">Coupon Discount</span>
                         <strong>-{{ coupon_discount|taka }}</strong>
                     </div>
                 {% endif %}
-                <div class="flex justify-between text-slate-600">
-                    <span>Est. Delivery (Inside Dhaka)</span>
+                <div class="flex justify-between text-slate-600 dark:text-slate-300">
+                    <span data-en="Est. Delivery (Inside Dhaka)" data-bn="ডেলিভারি চার্জ (ঢাকার ভেতরে)">Est. Delivery (Inside Dhaka)</span>
                     {% if qualifies_free_shipping %}
-                        <strong class="text-emerald-600">Free</strong>
+                        <strong class="text-emerald-600 dark:text-emerald-400" data-en="Free" data-bn="ফ্রি">Free</strong>
                     {% else %}
-                        <strong class="text-slate-900">{{ shipping_cost|taka }}</strong>
+                        <strong class="text-slate-900 dark:text-white">{{ shipping_cost|taka }}</strong>
                     {% endif %}
                 </div>
             </div>
 
-            <hr class="my-4 border-slate-200">
+            <hr class="my-4 border-slate-200 dark:border-gray-700">
 
             <div class="flex items-center justify-between mb-4">
-                <span class="text-base font-bold text-slate-900">Estimated Total</span>
-                <span class="text-2xl font-extrabold text-emerald-700">{{ grand_total|taka }}</span>
+                <span class="text-base font-bold text-slate-900 dark:text-gray-100" data-en="Grand Total" data-bn="সর্বমোট">Grand Total</span>
+                <span class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">{{ grand_total|taka }}</span>
             </div>
 
             {% if qualifies_free_shipping %}
-                <div class="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800 font-medium">
+                <div class="mb-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 p-3 text-xs text-emerald-800 dark:text-emerald-300 font-medium" data-en="Congratulations! Your order qualifies for Free Delivery." data-bn="অভিনন্দন! আপনার অর্ডারে ফ্রি ডেলিভারি প্রযোজ্য হয়েছে।">
                     Congratulations! Your order qualifies for Free Delivery.
                 </div>
             {% else %}
-                <div class="mb-5 rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
-                    Add <strong>{{ remaining_for_free_shipping|taka }}</strong> more for Free Delivery (orders {{ free_shipping_threshold|taka }}+).
+                <div class="mb-5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 p-3 text-xs text-amber-800 dark:text-amber-200">
+                    <span data-en="Add" data-bn="আরও">Add</span> <strong>{{ remaining_for_free_shipping|taka }}</strong> <span data-en="more for Free Delivery!" data-bn="এর বই যোগ করলে ফ্রি ডেলিভারি!">more for Free Delivery!</span>
                 </div>
             {% endif %}
 
             {% if has_stock_issues %}
-                <button type="button" disabled class="w-full py-3 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm cursor-not-allowed">
+                <button type="button" disabled class="w-full py-3 rounded-xl bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 font-bold text-sm cursor-not-allowed" data-en="Resolve Stock Issues to Checkout" data-bn="চেকআউটের আগে স্টক সমস্যা ঠিক করুন">
                     Resolve Stock Issues to Checkout
                 </button>
             {% else %}
                 <a href="{% url 'orders:checkout' %}" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
-                    <span>Proceed to Checkout</span>
+                    <span data-en="Proceed to Checkout" data-bn="চেকআউট করতে এগিয়ে যান">Proceed to Checkout</span>
                     <span>&rarr;</span>
                 </a>
             {% endif %}
         </aside>
     </div>
 {% else %}
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-12 text-center max-w-lg mx-auto">
-        <h2 class="text-xl font-bold text-slate-900">Your shopping cart is currently empty.</h2>
-        <p class="text-sm text-slate-500 mt-2">Explore our catalog to find books you'll love.</p>
-        <a href="{% url 'books:book_list' %}" class="mt-6 inline-flex px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm p-12 text-center max-w-lg mx-auto">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-gray-100" data-en="Your shopping cart is currently empty." data-bn="আপনার শপিং কার্ট বর্তমানে খালি রয়েছে।">Your shopping cart is currently empty.</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-2" data-en="Explore our catalog to find books you'll love." data-bn="আপনার পছন্দের বই খুঁজে কার্টে যোগ করুন।">Explore our catalog to find books you'll love.</p>
+        <a href="{% url 'books:book_list' %}" class="mt-6 inline-flex px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition" data-en="Browse Books →" data-bn="বইসমূহ দেখুন →">
             Browse Books &rarr;
         </a>
     </div>
