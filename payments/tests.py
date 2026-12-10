@@ -147,3 +147,44 @@ class SSLCommerzPaymentTests(TestCase):
         self.order.refresh_from_db()
         self.assertEqual(p2.status, Payment.STATUS_CANCELLED)
         self.assertEqual(self.order.payment_status, Order.PAYMENT_CANCELLED)
+
+    def test_spoofed_success_redirect_without_val_id_never_marks_paid(self):
+        payment = Payment.objects.create(
+            order=self.order,
+            gateway=Payment.GATEWAY_SSLCOMMERZ,
+            amount=self.order.total_amount,
+            currency='BDT',
+        )
+        # Attacker hits success URL directly with only tran_id and no val_id
+        self.client.get(reverse('payments:sslcommerz_success'), {'tran_id': payment.transaction_id})
+        payment.refresh_from_db()
+        self.order.refresh_from_db()
+        self.assertEqual(payment.status, Payment.STATUS_FAILED)
+        self.assertNotEqual(self.order.payment_status, Order.PAYMENT_PAID)
+        self.assertEqual(self.order.status, Order.STATUS_PENDING)
+
+    @patch('payments.sslcommerz.SSLCommerzClient.validate_transaction')
+    def test_ipn_endpoint_validates_and_confirms_order(self, mock_validate):
+        payment = Payment.objects.create(
+            order=self.order,
+            gateway=Payment.GATEWAY_SSLCOMMERZ,
+            amount=self.order.total_amount,
+            currency='BDT',
+        )
+        mock_validate.return_value = {
+            'status': 'VALIDATED',
+            'tran_id': payment.transaction_id,
+            'val_id': 'IPNVAL777',
+            'amount': '1060.00',
+            'currency': 'BDT',
+            'bank_tran_id': 'BANKIPN777',
+            'card_type': 'BKASH-SANDBOX',
+        }
+        resp = self.client.post(
+            reverse('payments:sslcommerz_ipn'),
+            {'tran_id': payment.transaction_id, 'val_id': 'IPNVAL777'},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.payment_status, Order.PAYMENT_PAID)
+        self.assertEqual(self.order.status, Order.STATUS_CONFIRMED)

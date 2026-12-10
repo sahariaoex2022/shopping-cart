@@ -53,6 +53,7 @@ class SSLCommerzClient:
             raise SSLCommerzError('SSLCommerz credentials are not configured.')
 
         item_titles = ', '.join(item.book_title for item in order.items.all())[:240] or 'BookNest Order'
+        total_qty = sum(item.quantity for item in order.items.all()) or 1
         payload = {
             'store_id': self.store_id,
             'store_passwd': self.store_passwd,
@@ -64,6 +65,7 @@ class SSLCommerzClient:
             'cancel_url': cancel_url,
             'ipn_url': ipn_url,
             'shipping_method': 'Courier',
+            'num_of_item': str(total_qty),
             'product_name': item_titles,
             'product_category': 'Books',
             'product_profile': 'physical-goods',
@@ -71,12 +73,14 @@ class SSLCommerzClient:
             'cus_email': order.email,
             'cus_add1': order.shipping_address[:200],
             'cus_city': order.district,
+            'cus_state': order.district,
             'cus_postcode': '1000',
             'cus_country': 'Bangladesh',
             'cus_phone': order.phone,
             'ship_name': order.customer_name,
             'ship_add1': order.shipping_address[:200],
             'ship_city': order.district,
+            'ship_state': order.district,
             'ship_postcode': '1000',
             'ship_country': 'Bangladesh',
             'value_a': order.order_number,
