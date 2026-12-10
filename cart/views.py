@@ -49,6 +49,8 @@ def cart_detail(request):
         FREE_SHIPPING_THRESHOLD - cart_total,
     )
 
+    grand_total = cart_total + shipping_cost
+
     context = {
         'cart': cart,
         'items': items,
@@ -61,7 +63,8 @@ def cart_detail(request):
         'qualifies_free_shipping': qualifies_free_shipping,
         'shipping_cost': shipping_cost,
         'remaining_for_free_shipping': remaining_for_free_shipping,
-        'order_total': cart_total + shipping_cost,
+        'order_total': grand_total,
+        'grand_total': grand_total,
     }
     return render(request, 'cart/cart_detail.html', context)
 
@@ -94,7 +97,7 @@ def add_to_cart(request, book_id: int):
 
 @login_required
 @require_POST
-def update_item(request, item_id: int):
+def update_cart_item(request, item_id: int):
     cart = Cart.get_or_create_active(request.user)
     item = get_object_or_404(
         CartItem.objects.select_related('book'),
@@ -118,7 +121,7 @@ def update_item(request, item_id: int):
 
 @login_required
 @require_POST
-def remove_item(request, item_id: int):
+def remove_cart_item(request, item_id: int):
     cart = Cart.get_or_create_active(request.user)
     item = get_object_or_404(
         CartItem.objects.select_related('book'),
@@ -132,6 +135,11 @@ def remove_item(request, item_id: int):
         f'"{book_title}" কার্ট থেকে মুছে ফেলা হয়েছে। (Item removed from cart.)',
     )
     return redirect('cart:cart_detail')
+
+
+# Backwards-compatible aliases
+update_item = update_cart_item
+remove_item = remove_cart_item
 
 
 @login_required

@@ -188,8 +188,8 @@ class CartViewTests(TestCase):
         urls = [
             ('get', reverse('cart:cart_detail')),
             ('post', reverse('cart:add_to_cart', args=[self.book_a.id])),
-            ('post', reverse('cart:update_item', args=[1])),
-            ('post', reverse('cart:remove_item', args=[1])),
+            ('post', reverse('cart:update_cart_item', args=[1])),
+            ('post', reverse('cart:remove_cart_item', args=[1])),
             ('post', reverse('cart:clear_cart')),
         ]
         for method, url in urls:
@@ -267,6 +267,7 @@ class CartViewTests(TestCase):
         self.assertEqual(response.context['cart_total'], Decimal('105.50'))
         self.assertEqual(response.context['shipping_cost'], Decimal('50.00'))
         self.assertEqual(response.context['order_total'], Decimal('155.50'))
+        self.assertEqual(response.context['grand_total'], Decimal('155.50'))
         self.assertFalse(response.context['qualifies_free_shipping'])
         self.assertEqual(response.context['cart_item_count'], 3)
 
@@ -286,14 +287,15 @@ class CartViewTests(TestCase):
         self.assertTrue(response.context['qualifies_free_shipping'])
         self.assertEqual(response.context['shipping_cost'], Decimal('0.00'))
         self.assertEqual(response.context['order_total'], Decimal('1200.00'))
+        self.assertEqual(response.context['grand_total'], Decimal('1200.00'))
         self.assertContains(response, '৳ 1,200')
 
-    def test_update_item_quantity_via_view(self):
+    def test_update_cart_item_quantity_via_view(self):
         self.client.login(username='reader', password='password123')
         cart = Cart.get_or_create_active(self.user)
         item, _ = cart.add_book(self.book_a, quantity=1)
 
-        update_url = reverse('cart:update_item', args=[item.id])
+        update_url = reverse('cart:update_cart_item', args=[item.id])
 
         # Valid update
         response = self.client.post(update_url, {'quantity': '4'})
@@ -313,13 +315,13 @@ class CartViewTests(TestCase):
         item.refresh_from_db()
         self.assertEqual(item.quantity, 4)
 
-    def test_remove_item_via_view(self):
+    def test_remove_cart_item_via_view(self):
         self.client.login(username='reader', password='password123')
         cart = Cart.get_or_create_active(self.user)
         item_a, _ = cart.add_book(self.book_a, quantity=2)
         cart.add_book(self.book_b, quantity=1)
 
-        response = self.client.post(reverse('cart:remove_item', args=[item_a.id]))
+        response = self.client.post(reverse('cart:remove_cart_item', args=[item_a.id]))
         self.assertRedirects(response, reverse('cart:cart_detail'))
         self.assertFalse(CartItem.objects.filter(pk=item_a.id).exists())
         self.assertEqual(cart.total_price, Decimal('25.50'))
@@ -332,13 +334,13 @@ class CartViewTests(TestCase):
         self.client.login(username='reader', password='password123')
 
         update_resp = self.client.post(
-            reverse('cart:update_item', args=[other_item.id]),
+            reverse('cart:update_cart_item', args=[other_item.id]),
             {'quantity': '1'},
         )
         self.assertEqual(update_resp.status_code, 404)
 
         remove_resp = self.client.post(
-            reverse('cart:remove_item', args=[other_item.id]),
+            reverse('cart:remove_cart_item', args=[other_item.id]),
         )
         self.assertEqual(remove_resp.status_code, 404)
 

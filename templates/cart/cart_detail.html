@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% load cart_tags %}
+
+{% block title %}শপিং কার্ট (Shopping Cart) — বইঘর{% endblock %}
+
+{% block extra_head %}
+<script>
+    tailwind = {
+        config: {
+            corePlugins: {
+                preflight: false,
+            },
+        },
+    };
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-sm text-slate-500 mb-4" aria-label="Breadcrumb">
+        <a href="{% url 'books:book_list' %}" class="hover:text-emerald-600 transition-colors">হোম</a>
+        <span class="text-slate-400">&rsaquo;</span>
+        <span class="font-medium text-slate-700">শপিং কার্ট (Shopping Cart)</span>
+    </nav>
+
+    <!-- Page Heading -->
+    <div class="mb-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            শপিং কার্ট (Shopping Cart)
+        </h1>
+        <p class="mt-1 text-sm text-slate-500">
+            {% if items %}
+                {{ unique_book_count }}টি বই কার্টে রয়েছে (মোট {{ total_items }} কপি)
+            {% else %}
+                আপনার কার্টে এখনো কোনো বই নেই
+            {% endif %}
+        </p>
+    </div>
+
+    {% if items %}
+        {% if has_stock_issues %}
+            <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 flex items-center gap-2">
+                <span>কিছু বইয়ের পরিমাণ বর্তমান স্টকের চেয়ে বেশি রয়েছে। অনুগ্রহ করে পরিমাণ সংশোধন করুন। (Some items exceed available stock.)</span>
+            </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Column: Cart Items -->
+            <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" aria-label="Cart items">
+                <div class="divide-y divide-slate-100">
+                    {% for item in items %}
+                        <article class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                            <!-- Book Cover Thumbnail -->
+                            <div class="book-cover {{ item.book.id|cover_theme }} shrink-0 rounded-lg shadow-sm" aria-hidden="true">
+                                <span class="book-cover-title">{{ item.book.title }}</span>
+                                <span class="book-cover-author">{{ item.book.author }}</span>
+                            </div>
+
+                            <!-- Book Info -->
+                            <div class="flex-1 min-w-0">
+                                <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-snug">
+                                    {{ item.book.title }}
+                                </h2>
+                                <p class="text-sm text-slate-500 mt-0.5">{{ item.book.author }}</p>
+
+                                <div class="mt-2 flex flex-wrap items-center gap-2">
+                                    <span class="text-sm font-semibold text-slate-800">
+                                        {{ item.unit_price|taka }}
+                                    </span>
+
+                                    {% if item.book.stock == 0 %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200">
+                                            স্টকে নেই (Out of Stock)
+                                        </span>
+                                    {% elif item.book.stock <= 3 %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                                            স্টকে আছে (Only {{ item.book.stock }} left in stock)
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            স্টকে আছে (In Stock)
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                {% if item.exceeds_stock %}
+                                    <p class="mt-2 text-xs font-medium text-red-600">
+                                        সর্বোচ্চ {{ item.book.stock }} কপি স্টকে আছে (Only {{ item.book.stock }} available).
+                                    </p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Quantity Controls -->
+                            <div class="flex items-center justify-between sm:justify-end gap-4">
+                                <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden" role="group" aria-label="Quantity for {{ item.book.title }}">
+                                    <form method="post" action="{% url 'cart:update_cart_item' item.id %}" class="inline-flex">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" value="{{ item.quantity|add:'-1' }}">
+                                        <button
+                                            type="submit"
+                                            class="w-8 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer border-0 bg-transparent text-base font-semibold transition-colors"
+                                            aria-label="Decrease quantity"
+                                            {% if item.quantity <= 1 %}disabled{% endif %}
+                                        >&minus;</button>
+                                    </form>
+
+                                    <form method="post" action="{% url 'cart:update_cart_item' item.id %}" class="inline-flex">
+                                        {% csrf_token %}
+                                        <input
+                                            type="number"
+                                            name="quantity"
+                                            value="{{ item.quantity }}"
+                                            min="1"
+                                            {% if item.book.stock > 0 %}max="{{ item.book.stock }}"{% endif %}
+                                            class="w-12 h-9 text-center text-sm font-semibold text-slate-900 bg-white border-x border-slate-200 border-y-0 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                            aria-label="Quantity for {{ item.book.title }}"
+                                            onchange="this.form.submit()"
+                                            required
+                                        >
+                                    </form>
+
+                                    <form method="post" action="{% url 'cart:update_cart_item' item.id %}" class="inline-flex">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" value="{{ item.quantity|add:'1' }}">
+                                        <button
+                                            type="submit"
+                                            class="w-8 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer border-0 bg-transparent text-base font-semibold transition-colors"
+                                            aria-label="Increase quantity"
+                                            {% if item.quantity >= item.book.stock %}disabled{% endif %}
+                                        >+</button>
+                                    </form>
+                                </div>
+
+                                <!-- Subtotal & Remove -->
+                                <div class="text-right min-w-[96px]">
+                                    <div class="text-base font-bold text-slate-900">
+                                        {{ item.subtotal|taka }}
+                                    </div>
+                                    <form method="post" action="{% url 'cart:remove_cart_item' item.id %}" class="mt-1">
+                                        {% csrf_token %}
+                                        <button
+                                            type="submit"
+                                            class="inline-flex items-center gap-1 text-xs font-medium text-red-600 hover:text-red-700 bg-transparent border-0 cursor-pointer transition-colors"
+                                        >
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <polyline points="3 6 5 6 21 6"></polyline>
+                                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                                <path d="M10 11v6"></path>
+                                                <path d="M14 11v6"></path>
+                                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                                            </svg>
+                                            <span>মুছে ফেলুন</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+
+                <!-- Card Footer Actions -->
+                <div class="px-5 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <a
+                        href="{% url 'books:book_list' %}"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                    >
+                        &larr; বই কেনা চালিয়ে যান (Continue Shopping)
+                    </a>
+
+                    <form method="post" action="{% url 'cart:clear_cart' %}">
+                        {% csrf_token %}
+                        <button
+                            type="submit"
+                            class="inline-flex items-center px-4 py-2 rounded-lg border border-red-200 bg-red-50 text-sm font-medium text-red-700 hover:bg-red-100 cursor-pointer transition-colors"
+                        >
+                            কার্ট খালি করুন (Clear Cart)
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Right Column: Order Summary -->
+            <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 sticky top-24" aria-label="Order Summary">
+                <h2 class="text-lg font-bold text-slate-900 mb-4">
+                    মূল্য বিবরণী (Order Summary)
+                </h2>
+
+                <div class="space-y-3 text-sm">
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span>উপ-মোট (Subtotal):</span>
+                        <strong class="font-semibold text-slate-900">{{ cart_total|taka }}</strong>
+                    </div>
+
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span>শিপিং চার্জ (Shipping):</span>
+                        {% if qualifies_free_shipping %}
+                            <strong class="font-semibold">
+                                <span class="line-through text-slate-400 font-normal mr-1.5">{{ standard_shipping_fee|taka }}</span>
+                                <span class="text-emerald-600">ফ্রি</span>
+                            </strong>
+                        {% else %}
+                            <strong class="font-semibold text-slate-900">{{ shipping_cost|taka }}</strong>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr class="my-4 border-0 border-t border-slate-200">
+
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-base font-bold text-slate-900">সর্বমোট (Grand Total):</span>
+                    <span class="text-xl font-extrabold text-blue-900">{{ grand_total|taka }}</span>
+                </div>
+
+                {% if qualifies_free_shipping %}
+                    <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-emerald-800 flex items-start gap-2.5">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5" aria-hidden="true">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <div class="text-xs leading-relaxed">
+                            <div class="font-semibold">অভিনন্দন! আপনি বিনামূল্যে শিপিং পাচ্ছেন</div>
+                            <div class="text-emerald-700">(৳ 1,000+ কেনাকাটায় ফ্রি শিপিং)</div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-amber-800 text-xs leading-relaxed">
+                        <div class="font-semibold">আরও {{ remaining_for_free_shipping|taka }} এর বই যোগ করলে ফ্রি শিপিং!</div>
+                        <div class="text-amber-700">(৳ 1,000+ কেনাকাটায় ফ্রি শিপিং)</div>
+                    </div>
+                {% endif %}
+
+                <button
+                    type="button"
+                    class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold border-0 cursor-pointer flex items-center justify-between transition-colors shadow-sm"
+                    {% if has_stock_issues %}disabled{% endif %}
+                >
+                    <span class="text-left leading-tight">
+                        <span class="block text-sm font-bold">চেকআউট করতে এগিয়ে যান</span>
+                        <span class="block text-xs text-emerald-100 font-normal">(Proceed to Checkout)</span>
+                    </span>
+                    <span aria-hidden="true" class="text-lg">&rarr;</span>
+                </button>
+
+                <p class="mt-3 text-center text-xs text-slate-500">
+                    নিরাপদ পেমেন্ট &middot; বিকাশ, রকেট, নগদ ও ক্যাশ অন ডেলিভারি
+                </p>
+            </aside>
+        </div>
+    {% else %}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center max-w-xl mx-auto">
+            <h2 class="text-xl font-bold text-slate-900 mb-2">আপনার শপিং কার্ট খালি রয়েছে</h2>
+            <p class="text-sm text-slate-500 mb-6">
+                Your shopping cart is currently empty. পছন্দের বই খুঁজে কার্টে যোগ করুন।
+            </p>
+            <a
+                href="{% url 'books:book_list' %}"
+                class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors"
+            >
+                বইসমূহ দেখুন (Browse Books)
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
