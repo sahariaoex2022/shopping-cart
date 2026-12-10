@@ -252,19 +252,41 @@ class CartViewTests(TestCase):
     def test_cart_detail_displays_books_quantity_unit_price_subtotal_and_total(self):
         self.client.login(username='reader', password='password123')
         cart = Cart.get_or_create_active(self.user)
-        cart.add_book(self.book_a, quantity=2)  # $40.00 x 2 = $80.00
-        cart.add_book(self.book_b, quantity=1)  # $25.50 x 1 = $25.50
+        cart.add_book(self.book_a, quantity=2)  # ৳ 40 x 2 = ৳ 80
+        cart.add_book(self.book_b, quantity=1)  # ৳ 25.50 x 1 = ৳ 25.50
 
         response = self.client.get(reverse('cart:cart_detail'))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'cart/cart_detail.html')
         self.assertContains(response, 'Django for Professionals')
         self.assertContains(response, 'Two Scoops of Django')
-        self.assertContains(response, '$40.00')
-        self.assertContains(response, '$80.00')
-        self.assertContains(response, '$25.50')
-        self.assertContains(response, '$105.50')
+        self.assertContains(response, '৳ 40')
+        self.assertContains(response, '৳ 80')
+        self.assertContains(response, '৳ 25.50')
+        self.assertContains(response, '৳ 105.50')
+        self.assertEqual(response.context['cart_total'], Decimal('105.50'))
+        self.assertEqual(response.context['shipping_cost'], Decimal('50.00'))
+        self.assertEqual(response.context['order_total'], Decimal('155.50'))
+        self.assertFalse(response.context['qualifies_free_shipping'])
         self.assertEqual(response.context['cart_item_count'], 3)
+
+    def test_free_shipping_unlocked_at_threshold(self):
+        self.client.login(username='reader', password='password123')
+        expensive_book = Book.objects.create(
+            title='Collector Box Set',
+            author='Author',
+            price=Decimal('600.00'),
+            stock=5,
+        )
+        cart = Cart.get_or_create_active(self.user)
+        cart.add_book(expensive_book, quantity=2)  # ৳ 1,200
+
+        response = self.client.get(reverse('cart:cart_detail'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['qualifies_free_shipping'])
+        self.assertEqual(response.context['shipping_cost'], Decimal('0.00'))
+        self.assertEqual(response.context['order_total'], Decimal('1200.00'))
+        self.assertContains(response, '৳ 1,200')
 
     def test_update_item_quantity_via_view(self):
         self.client.login(username='reader', password='password123')

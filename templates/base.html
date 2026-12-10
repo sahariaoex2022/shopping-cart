@@ -1,42 +1,113 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Bookstore{% endblock %}</title>
+    <title>{% block title %}বইঘর — Boighor{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     <header class="site-header">
         <div class="container nav-inner">
-            <a href="{% url 'books:book_list' %}" class="brand">Bookstore</a>
-            <nav class="nav-links">
-                <a href="{% url 'books:book_list' %}">Books</a>
-                <a href="{% url 'cart:cart_detail' %}">
-                    Cart{% if user.is_authenticated %}<span class="cart-badge">{{ cart_item_count }}</span>{% endif %}
+            <div class="nav-left">
+                <a href="{% url 'books:book_list' %}" class="brand">
+                    <span class="brand-icon" aria-hidden="true">
+                        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 9.5C5 8.12 6.12 7 7.5 7H14C16.21 7 18 8.79 18 11V28C18 26.34 16.66 25 15 25H7.5C6.12 25 5 23.88 5 22.5V9.5Z" fill="#10B981"/>
+                            <path d="M31 9.5C31 8.12 29.88 7 28.5 7H22C19.79 7 18 8.79 18 11V28C18 26.34 19.34 25 21 25H28.5C29.88 25 31 23.88 31 22.5V9.5Z" fill="#2563EB"/>
+                            <path d="M9 12H14M9 16H14M22 12H27M22 16H27" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="brand-text">
+                        <span class="brand-bn">বইঘর</span>
+                        <span class="brand-en">Boighor</span>
+                    </span>
                 </a>
-                {% block nav_extra %}{% endblock %}
-                {% if user.is_authenticated %}
-                    <span class="nav-user">Hi, {{ user.username }}</span>
-                    <form method="post" action="{% url 'logout' %}" class="inline-form">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Login</a>
-                {% endif %}
+
+                <form method="get" action="{% url 'books:book_list' %}" class="nav-search" role="search">
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ request.GET.q|default:'' }}"
+                        placeholder="বই, লেখক বা বিষয় দিয়ে খুঁজুন..."
+                        aria-label="বই, লেখক বা বিষয় দিয়ে খুঁজুন"
+                    >
+                </form>
+            </div>
+
+            <nav class="nav-center" aria-label="Main navigation">
+                <a href="{% url 'books:book_list' %}">হোম</a>
+                <a href="{% url 'books:book_list' %}">বইসমূহ</a>
+                <a href="{% url 'books:book_list' %}#authors">লেখক</a>
+                <a href="{% url 'books:book_list' %}#categories">ক্যাটাগরি</a>
+                <a href="{% url 'books:book_list' %}#offers">প্যাকেজ অফার</a>
             </nav>
+
+            <div class="nav-right">
+                <a href="{% url 'cart:cart_detail' %}" class="icon-btn cart-icon-link" aria-label="Shopping Cart">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    {% if user.is_authenticated and cart_item_count > 0 %}
+                        <span class="cart-badge">{{ cart_item_count }}</span>
+                    {% endif %}
+                </a>
+
+                <a href="{% url 'books:book_list' %}" class="icon-btn" aria-label="Wishlist" title="পছন্দের তালিকা">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </a>
+
+                {% if user.is_authenticated %}
+                    <div class="user-menu">
+                        <span class="user-avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+                        <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+                        <form method="post" action="{% url 'logout' %}" class="inline-form">
+                            {% csrf_token %}
+                            <button type="submit" class="logout-link" title="লগআউট">লগআউট</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-emerald btn-sm">লগইন</a>
+                {% endif %}
+            </div>
         </div>
     </header>
 
     <main class="container main-content">
         {% if messages %}
-            <ul class="messages">
+            <div class="messages" role="status" aria-live="polite">
                 {% for message in messages %}
-                    <li class="message message-{{ message.tags|default:'info' }}">{{ message }}</li>
+                    <div class="alert alert-{{ message.tags|default:'info' }}">
+                        <span class="alert-left">
+                            {% if 'error' in message.tags %}
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                </svg>
+                            {% else %}
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            {% endif %}
+                            <span>{{ message }}</span>
+                        </span>
+                        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+                    </div>
                 {% endfor %}
-            </ul>
+            </div>
         {% endif %}
 
         {% block content %}{% endblock %}

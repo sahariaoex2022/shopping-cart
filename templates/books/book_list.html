@@ -1,27 +1,56 @@
 {% extends "base.html" %}
+{% load cart_tags %}
 
-{% block title %}Books — Bookstore{% endblock %}
+{% block title %}বইসমূহ — বইঘর (Boighor){% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>Book Catalog</h1>
-    <p class="subtitle">Browse available books.</p>
+<div class="breadcrumb">
+    <a href="{% url 'books:book_list' %}">হোম</a>
+    <span class="breadcrumb-sep">&rsaquo;</span>
+    <span>বইসমূহ (Books)</span>
+</div>
+
+<div class="catalog-header">
+    <div class="page-title-block" style="margin-bottom: 0;">
+        <h1>বইসমূহ (Book Catalog)</h1>
+        <p class="page-subtitle">
+            {% if query %}
+                "{{ query }}" এর জন্য {{ books|length }}টি বই পাওয়া গেছে
+            {% else %}
+                পছন্দের বই বেছে নিয়ে কার্টে যোগ করুন
+            {% endif %}
+        </p>
+    </div>
+    {% if query %}
+        <a href="{% url 'books:book_list' %}" class="btn btn-outline btn-sm">সব বই দেখুন</a>
+    {% endif %}
 </div>
 
 {% if books %}
     <div class="book-grid">
         {% for book in books %}
             <article class="card book-card">
-                <h2 class="book-title">{{ book.title }}</h2>
-                <p class="book-author">by {{ book.author }}</p>
-                <div class="book-meta">
-                    <span class="book-price">${{ book.price|floatformat:2 }}</span>
-                    {% if book.stock > 0 %}
-                        <span class="stock-badge in-stock">{{ book.stock }} in stock</span>
+                <div class="book-cover book-cover-lg {{ book.id|cover_theme }}">
+                    <span class="book-cover-title">{{ book.title }}</span>
+                    <span class="book-cover-author">{{ book.author }}</span>
+                </div>
+
+                <div>
+                    <h2 class="book-card-title">{{ book.title }}</h2>
+                    <p class="book-card-author">{{ book.author }}</p>
+                </div>
+
+                <div class="book-card-meta">
+                    <span class="book-card-price">{{ book.price|taka }}</span>
+                    {% if book.stock == 0 %}
+                        <span class="stock-pill stock-pill-out">স্টকে নেই (Out of Stock)</span>
+                    {% elif book.stock <= 3 %}
+                        <span class="stock-pill stock-pill-low">স্টকে আছে (Only {{ book.stock }} left)</span>
                     {% else %}
-                        <span class="stock-badge out-of-stock">Out of stock</span>
+                        <span class="stock-pill stock-pill-ok">স্টকে আছে (In Stock)</span>
                     {% endif %}
                 </div>
+
                 <form method="post" action="{% url 'cart:add_to_cart' book.id %}" class="add-to-cart-form">
                     {% csrf_token %}
                     <input
@@ -36,18 +65,20 @@
                     >
                     <button
                         type="submit"
-                        class="btn btn-primary"
+                        class="btn btn-emerald"
                         {% if book.stock == 0 %}disabled{% endif %}
                     >
-                        Add to Cart
+                        কার্টে যোগ করুন
                     </button>
                 </form>
             </article>
         {% endfor %}
     </div>
 {% else %}
-    <div class="empty-state">
-        <p>No books are available yet.</p>
+    <div class="card empty-state">
+        <h2>কোনো বই পাওয়া যায়নি</h2>
+        <p>অন্য কীওয়ার্ড দিয়ে আবার চেষ্টা করুন অথবা সব বই দেখুন।</p>
+        <a href="{% url 'books:book_list' %}" class="btn btn-emerald">সব বই দেখুন</a>
     </div>
 {% endif %}
 {% endblock %}
