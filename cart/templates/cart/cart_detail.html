@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cart — Bookstore{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Shopping Cart</h1>
+        <p class="subtitle">Review your selected books, update quantities, or remove items.</p>
+    </div>
+    <a href="{% url 'books:book_list' %}" class="btn btn-secondary">Continue Shopping</a>
+</div>
+
+{% if items %}
+    {% if has_stock_issues %}
+        <div class="message message-warning" style="margin-bottom: 16px;">
+            Some items in your cart exceed the currently available stock. Please adjust their quantities.
+        </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="cart-table-wrapper">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>
+                                <div class="cart-book-info">
+                                    <strong>{{ item.book.title }}</strong>
+                                    <span class="cart-book-meta">
+                                        by {{ item.book.author }} &middot; {{ item.book.stock }} in stock
+                                    </span>
+                                    {% if item.exceeds_stock %}
+                                        <p class="stock-warning">
+                                            Exceeds available stock ({{ item.book.stock }} available).
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>${{ item.unit_price|floatformat:2 }}</td>
+                            <td>
+                                <form method="post" action="{% url 'cart:update_item' item.id %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <input
+                                        type="number"
+                                        name="quantity"
+                                        value="{{ item.quantity }}"
+                                        min="1"
+                                        {% if item.book.stock > 0 %}max="{{ item.book.stock }}"{% endif %}
+                                        class="qty-input"
+                                        aria-label="Quantity for {{ item.book.title }}"
+                                        required
+                                    >
+                                    <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+                                </form>
+                            </td>
+                            <td><strong>${{ item.subtotal|floatformat:2 }}</strong></td>
+                            <td>
+                                <form method="post" action="{% url 'cart:remove_item' item.id %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cart-summary">
+            <div class="cart-total-box">
+                <span class="cart-total-label">Total ({{ total_items }} item{{ total_items|pluralize }})</span>
+                <span class="cart-total-amount">${{ cart_total|floatformat:2 }}</span>
+            </div>
+            <div class="cart-actions">
+                <form method="post" action="{% url 'cart:clear_cart' %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary">Clear Cart</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Your shopping cart is currently empty.</p>
+        <a href="{% url 'books:book_list' %}" class="btn btn-primary">Browse Books</a>
+    </div>
+{% endif %}
+{% endblock %}

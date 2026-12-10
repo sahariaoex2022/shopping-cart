@@ -13,6 +13,9 @@
             <a href="{% url 'books:book_list' %}" class="brand">Bookstore</a>
             <nav class="nav-links">
                 <a href="{% url 'books:book_list' %}">Books</a>
+                <a href="{% url 'cart:cart_detail' %}">
+                    Cart{% if user.is_authenticated %}<span class="cart-badge">{{ cart_item_count }}</span>{% endif %}
+                </a>
                 {% block nav_extra %}{% endblock %}
                 {% if user.is_authenticated %}
                     <span class="nav-user">Hi, {{ user.username }}</span>

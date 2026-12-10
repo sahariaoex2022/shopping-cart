@@ -22,6 +22,26 @@
                         <span class="stock-badge out-of-stock">Out of stock</span>
                     {% endif %}
                 </div>
+                <form method="post" action="{% url 'cart:add_to_cart' book.id %}" class="add-to-cart-form">
+                    {% csrf_token %}
+                    <input
+                        type="number"
+                        name="quantity"
+                        value="1"
+                        min="1"
+                        max="{{ book.stock }}"
+                        class="qty-input"
+                        aria-label="Quantity for {{ book.title }}"
+                        {% if book.stock == 0 %}disabled{% endif %}
+                    >
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        {% if book.stock == 0 %}disabled{% endif %}
+                    >
+                        Add to Cart
+                    </button>
+                </form>
             </article>
         {% endfor %}
     </div>
