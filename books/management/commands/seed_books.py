@@ -1,7 +1,9 @@
 from decimal import Decimal
 from io import BytesIO
+from pathlib import Path
 import textwrap
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
@@ -365,25 +367,39 @@ class Command(BaseCommand):
                 created_books += 1
 
             if not book.cover_image:
-                cover_file = _generate_book_cover_png(
-                    book.title,
-                    book.author.name,
-                    spec['category'],
-                    idx,
-                    is_back=False,
-                )
-                book.cover_image.save(f'{book.slug}_cover.png', cover_file, save=True)
+                rel_cover = f'books/covers/{book.slug}_cover.png'
+                if (Path(settings.MEDIA_ROOT) / rel_cover).exists():
+                    book.cover_image.name = rel_cover
+                    book.save(update_fields=['cover_image'])
+                else:
+                    cover_file = _generate_book_cover_png(
+                        book.title,
+                        book.author.name,
+                        spec['category'],
+                        idx,
+                        is_back=False,
+                    )
+                    book.cover_image.save(f'{book.slug}_cover.png', cover_file, save=True)
 
             if not book.images.exists():
-                back_file = _generate_book_cover_png(
-                    book.title,
-                    book.author.name,
-                    spec['category'],
-                    idx,
-                    is_back=True,
-                )
-                gallery_img = BookImage(book=book, caption='Back Cover Preview', sort_order=1)
-                gallery_img.image.save(f'{book.slug}_back.png', back_file, save=True)
+                rel_back = f'books/gallery/{book.slug}_back.png'
+                if (Path(settings.MEDIA_ROOT) / rel_back).exists():
+                    BookImage.objects.create(
+                        book=book,
+                        image=rel_back,
+                        caption='Back Cover Preview',
+                        sort_order=1,
+                    )
+                else:
+                    back_file = _generate_book_cover_png(
+                        book.title,
+                        book.author.name,
+                        spec['category'],
+                        idx,
+                        is_back=True,
+                    )
+                    gallery_img = BookImage(book=book, caption='Back Cover Preview', sort_order=1)
+                    gallery_img.image.save(f'{book.slug}_back.png', back_file, save=True)
 
         # 5. Coupons
         Coupon.objects.update_or_create(
