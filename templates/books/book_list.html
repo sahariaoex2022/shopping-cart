@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Books — Bookstore{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Book Catalog</h1>
+    <p class="subtitle">Browse available books.</p>
+</div>
+
+{% if books %}
+    <div class="book-grid">
+        {% for book in books %}
+            <article class="card book-card">
+                <h2 class="book-title">{{ book.title }}</h2>
+                <p class="book-author">by {{ book.author }}</p>
+                <div class="book-meta">
+                    <span class="book-price">${{ book.price|floatformat:2 }}</span>
+                    {% if book.stock > 0 %}
+                        <span class="stock-badge in-stock">{{ book.stock }} in stock</span>
+                    {% else %}
+                        <span class="stock-badge out-of-stock">Out of stock</span>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>No books are available yet.</p>
+    </div>
+{% endif %}
+{% endblock %}
