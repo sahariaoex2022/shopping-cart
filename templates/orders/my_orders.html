@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load cart_tags %}
+
+{% block title %}My Orders — BookNest{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900">My Orders</h1>
+        <p class="text-sm text-slate-500 mt-1">Track your order status, payment history, and invoices.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        <a href="{% url 'orders:my_orders' %}" class="px-3 py-1.5 rounded-full text-xs font-semibold {% if not status_filter %}bg-slate-900 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-100{% endif %}">All</a>
+        {% for code, label in status_choices %}
+            <a href="?status={{ code }}" class="px-3 py-1.5 rounded-full text-xs font-semibold {% if status_filter == code %}bg-emerald-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-100{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+{% if orders %}
+    <div class="space-y-4">
+        {% for order in orders %}
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="{% url 'orders:order_detail' order.order_number %}" class="text-base font-extrabold text-slate-900 hover:text-emerald-700">
+                            {{ order.order_number }}
+                        </a>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
+                            {% if order.status == 'DELIVERED' %}bg-emerald-100 text-emerald-800
+                            {% elif order.status == 'CANCELLED' %}bg-red-100 text-red-700
+                            {% elif order.status == 'PENDING' %}bg-amber-100 text-amber-800
+                            {% else %}bg-blue-100 text-blue-800{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold
+                            {% if order.payment_status == 'PAID' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+                            {% elif order.payment_status == 'FAILED' %}bg-red-50 text-red-700 border border-red-200
+                            {% else %}bg-slate-100 text-slate-700{% endif %}">
+                            Payment: {{ order.get_payment_status_display }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500">
+                        Placed on {{ order.created_at|date:"M d, Y H:i" }} &middot; {{ order.items.count }} title{{ order.items.count|pluralize }} &middot; {{ order.get_payment_method_display }}
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="text-right mr-2">
+                        <div class="text-xs text-slate-400">Total</div>
+                        <div class="text-lg font-extrabold text-slate-900">{{ order.total_amount|taka }}</div>
+                    </div>
+
+                    {% if order.payment_method == 'SSLCOMMERZ' and order.payment_status != 'PAID' and order.status != 'CANCELLED' %}
+                        <a href="{% url 'payments:initiate' order.order_number %}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            Pay Now
+                        </a>
+                    {% endif %}
+
+                    <a href="{% url 'orders:order_detail' order.order_number %}" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
+                        View Details &rarr;
+                    </a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-lg mx-auto">
+        <h2 class="text-xl font-bold text-slate-900">No orders found</h2>
+        <p class="text-sm text-slate-500 mt-2">You haven't placed any orders matching this filter yet.</p>
+        <a href="{% url 'books:book_list' %}" class="mt-5 inline-flex px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+            Start Shopping
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

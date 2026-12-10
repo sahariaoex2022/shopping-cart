@@ -1,0 +1,80 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load cart_tags %}
+{% block title %}Order {{ order.order_number }} — BookNest Admin{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div>
+        <a href="{% url 'dashboard:order_list' %}" class="text-xs font-semibold text-emerald-700 hover:underline">&larr; Back to Orders</a>
+        <h1 class="text-2xl font-extrabold text-slate-900 mt-1">Order {{ order.order_number }}</h1>
+    </div>
+    <a href="{% url 'orders:order_invoice' order.order_number %}" target="_blank" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold">
+        Print Invoice
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Items & Payment Logs -->
+    <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 font-bold text-slate-900">Order Items</div>
+            <div class="divide-y divide-slate-100">
+                {% for item in order.items.all %}
+                    <div class="p-4 flex justify-between text-sm">
+                        <div>
+                            <div class="font-bold text-slate-900">{{ item.book_title }}</div>
+                            <div class="text-xs text-slate-500">{{ item.unit_price|taka }} &times; {{ item.quantity }}</div>
+                        </div>
+                        <strong>{{ item.subtotal|taka }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="p-5 bg-slate-50 border-t border-slate-200 space-y-1.5 text-sm">
+                <div class="flex justify-between"><span>Subtotal</span><strong>{{ order.subtotal|taka }}</strong></div>
+                <div class="flex justify-between"><span>Discount</span><strong>-{{ order.discount_amount|taka }}</strong></div>
+                <div class="flex justify-between"><span>Delivery</span><strong>{{ order.delivery_charge|taka }}</strong></div>
+                <div class="flex justify-between text-base font-extrabold pt-2 border-t border-slate-200">
+                    <span>Total</span><span class="text-emerald-700">{{ order.total_amount|taka }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h2 class="font-bold text-slate-900 mb-3">Payment Transactions</h2>
+            {% for p in payments %}
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-1 mb-2">
+                    <div class="flex justify-between">
+                        <strong class="font-mono">{{ p.transaction_id }}</strong>
+                        <span class="font-bold">{{ p.get_status_display }}</span>
+                    </div>
+                    <div>Gateway: {{ p.get_gateway_display }} &middot; Amount: {{ p.amount|taka }}</div>
+                    {% if p.val_id %}<div>Validation ID: <code class="font-mono break-all">{{ p.val_id }}</code></div>{% endif %}
+                    {% if p.bank_tran_id %}<div>Bank TXN: <code class="font-mono">{{ p.bank_tran_id }}</code></div>{% endif %}
+                    {% if p.card_type %}<div>Channel: {{ p.card_type }}</div>{% endif %}
+                </div>
+            {% empty %}
+                <p class="text-xs text-slate-500">No payment attempts recorded yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Update Order & Customer Info Form -->
+    <div class="lg:col-span-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <h2 class="font-bold text-slate-900 mb-4">Manage Order &amp; Status</h2>
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+                    Update Order
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

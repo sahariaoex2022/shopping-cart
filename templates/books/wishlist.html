@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load cart_tags %}
+
+{% block title %}My Wishlist — BookNest{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900">My Wishlist</h1>
+        <p class="text-sm text-slate-500 mt-1">{{ wishlist_items|length }} saved book{{ wishlist_items|length|pluralize }}</p>
+    </div>
+    <a href="{% url 'books:book_list' %}" class="text-sm font-semibold text-emerald-700 hover:underline">Browse Catalog &rarr;</a>
+</div>
+
+{% if wishlist_items %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for entry in wishlist_items %}
+            {% include "books/partials/book_card.html" with book=entry.book %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-lg mx-auto">
+        <h2 class="text-xl font-bold text-slate-900">Your wishlist is empty</h2>
+        <p class="text-sm text-slate-500 mt-2">Tap the heart icon on any book to save it for later.</p>
+        <a href="{% url 'books:book_list' %}" class="mt-5 inline-flex px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+            Discover Books
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

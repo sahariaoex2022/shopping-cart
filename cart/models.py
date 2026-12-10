@@ -49,6 +49,13 @@ class Cart(models.Model):
         )
 
     @property
+    def total_savings(self) -> Decimal:
+        return sum(
+            (item.savings for item in self.items.select_related('book')),
+            Decimal('0.00'),
+        )
+
+    @property
     def has_stock_issues(self) -> bool:
         return any(item.exceeds_stock for item in self.items.select_related('book'))
 
@@ -137,11 +144,17 @@ class CartItem(models.Model):
 
     @property
     def unit_price(self) -> Decimal:
-        return self.book.price
+        return self.book.effective_price
 
     @property
     def subtotal(self) -> Decimal:
         return self.unit_price * self.quantity
+
+    @property
+    def savings(self) -> Decimal:
+        if self.book.has_discount:
+            return (self.book.regular_price - self.book.effective_price) * self.quantity
+        return Decimal('0.00')
 
     @property
     def exceeds_stock(self) -> bool:

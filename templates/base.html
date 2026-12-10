@@ -1,117 +1,245 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}বইঘর — Boighor{% endblock %}</title>
+    <title>{% block title %}BookNest — Online Bookstore{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Hind Siliguri', 'system-ui', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                    },
+                },
+            },
+        };
+    </script>
     {% block extra_head %}{% endblock %}
 </head>
-<body>
-    <header class="site-header">
-        <div class="container nav-inner">
-            <div class="nav-left">
-                <a href="{% url 'books:book_list' %}" class="brand">
-                    <span class="brand-icon" aria-hidden="true">
-                        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M5 9.5C5 8.12 6.12 7 7.5 7H14C16.21 7 18 8.79 18 11V28C18 26.34 16.66 25 15 25H7.5C6.12 25 5 23.88 5 22.5V9.5Z" fill="#10B981"/>
-                            <path d="M31 9.5C31 8.12 29.88 7 28.5 7H22C19.79 7 18 8.79 18 11V28C18 26.34 19.34 25 21 25H28.5C29.88 25 31 23.88 31 22.5V9.5Z" fill="#2563EB"/>
-                            <path d="M9 12H14M9 16H14M22 12H27M22 16H27" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+    <!-- Top Announcement Bar -->
+    <div class="bg-emerald-900 text-emerald-50 text-xs py-2 px-4">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <span>Free Delivery nationwide on orders over <strong>৳ 1,500</strong> &middot; Inside Dhaka ৳ 60 &middot; Outside Dhaka ৳ 120</span>
+            <div class="flex items-center gap-4">
+                <span>Use code <strong class="text-amber-300">BOOKNEST10</strong> for 10% off</span>
+                {% if user.is_authenticated and user.is_staff %}
+                    <a href="{% url 'dashboard:home' %}" class="font-semibold text-amber-300 hover:underline">Admin Dashboard &rarr;</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Sticky Navbar -->
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+                <!-- Logo -->
+                <a href="{% url 'books:home' %}" class="flex items-center gap-2.5 shrink-0">
+                    <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                         </svg>
                     </span>
-                    <span class="brand-text">
-                        <span class="brand-bn">বইঘর</span>
-                        <span class="brand-en">Boighor</span>
-                    </span>
+                    <div class="leading-tight">
+                        <span class="block text-xl font-extrabold text-slate-900 tracking-tight font-serif">Book<span class="text-emerald-600">Nest</span></span>
+                        <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400">Online Bookstore</span>
+                    </div>
                 </a>
 
-                <form method="get" action="{% url 'books:book_list' %}" class="nav-search" role="search">
-                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
+                <!-- Desktop Search Bar -->
+                <form method="get" action="{% url 'books:book_list' %}" class="hidden md:flex flex-1 max-w-md relative" role="search">
                     <input
                         type="search"
                         name="q"
                         value="{{ request.GET.q|default:'' }}"
-                        placeholder="বই, লেখক বা বিষয় দিয়ে খুঁজুন..."
-                        aria-label="বই, লেখক বা বিষয় দিয়ে খুঁজুন"
+                        placeholder="Search by title, author, or ISBN..."
+                        class="w-full rounded-full border border-slate-300 bg-slate-50 pl-4 pr-11 py-2 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 transition"
                     >
+                    <button type="submit" aria-label="Search books" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
                 </form>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600">
+                    <a href="{% url 'books:home' %}" class="hover:text-emerald-600 transition">Home</a>
+                    <a href="{% url 'books:book_list' %}" class="hover:text-emerald-600 transition">All Books</a>
+                    <a href="{% url 'books:book_list' %}?offers=1" class="text-amber-600 hover:text-amber-700 font-semibold transition">Offers</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'orders:my_orders' %}" class="hover:text-emerald-600 transition">My Orders</a>
+                    {% endif %}
+                    {% if user.is_authenticated and user.is_staff %}
+                        <a href="{% url 'dashboard:home' %}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Dashboard</a>
+                    {% endif %}
+                </nav>
+
+                <!-- Action Icons -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <a href="{% url 'books:wishlist' %}" class="relative p-2 rounded-full text-slate-600 hover:bg-slate-100 hover:text-rose-600 transition" title="Wishlist" aria-label="Wishlist">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                        {% if user.is_authenticated and wishlist_count > 0 %}
+                            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">{{ wishlist_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <a href="{% url 'cart:cart_detail' %}" class="relative p-2 rounded-full text-slate-600 hover:bg-slate-100 hover:text-emerald-600 transition" title="Shopping Cart" aria-label="Shopping Cart">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        {% if user.is_authenticated and cart_item_count > 0 %}
+                            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">{{ cart_item_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'accounts:profile' %}" class="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-slate-200 hover:border-emerald-400 bg-slate-50 transition">
+                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">
+                                {{ user.username|slice:":1"|upper }}
+                            </span>
+                            <span class="text-xs font-semibold text-slate-700 max-w-[90px] truncate">{{ user.first_name|default:user.username }}</span>
+                        </a>
+                        <form method="post" action="{% url 'accounts:logout' %}" class="hidden sm:inline">
+                            {% csrf_token %}
+                            <button type="submit" class="text-xs font-semibold text-slate-500 hover:text-red-600 px-2 py-1 transition">Logout</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Login</a>
+                        <a href="{% url 'accounts:register' %}" class="inline-flex px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">Sign Up</a>
+                    {% endif %}
+
+                    <!-- Mobile Menu Toggle -->
+                    <button type="button" id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
-            <nav class="nav-center" aria-label="Main navigation">
-                <a href="{% url 'books:book_list' %}">হোম</a>
-                <a href="{% url 'books:book_list' %}">বইসমূহ</a>
-                <a href="{% url 'books:book_list' %}#authors">লেখক</a>
-                <a href="{% url 'books:book_list' %}#categories">ক্যাটাগরি</a>
-                <a href="{% url 'books:book_list' %}#offers">প্যাকেজ অফার</a>
-            </nav>
-
-            <div class="nav-right">
-                <a href="{% url 'cart:cart_detail' %}" class="icon-btn cart-icon-link" aria-label="Shopping Cart">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="9" cy="21" r="1"></circle>
-                        <circle cx="20" cy="21" r="1"></circle>
-                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                    </svg>
-                    {% if user.is_authenticated and cart_item_count > 0 %}
-                        <span class="cart-badge">{{ cart_item_count }}</span>
-                    {% endif %}
-                </a>
-
-                <a href="{% url 'books:book_list' %}" class="icon-btn" aria-label="Wishlist" title="পছন্দের তালিকা">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                </a>
-
-                {% if user.is_authenticated %}
-                    <div class="user-menu">
-                        <span class="user-avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
-                        <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
-                        <form method="post" action="{% url 'logout' %}" class="inline-form">
+            <!-- Mobile Dropdown Menu -->
+            <div id="mobileMenu" class="hidden lg:hidden pb-4 border-t border-slate-100 pt-3 space-y-3">
+                <form method="get" action="{% url 'books:book_list' %}" class="flex gap-2">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ request.GET.q|default:'' }}"
+                        placeholder="Search title, author, ISBN..."
+                        class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                    >
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Search</button>
+                </form>
+                <div class="grid grid-cols-2 gap-2 text-sm font-medium">
+                    <a href="{% url 'books:home' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100">Home</a>
+                    <a href="{% url 'books:book_list' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100">All Books</a>
+                    <a href="{% url 'books:book_list' %}?offers=1" class="px-3 py-2 rounded-lg text-amber-700 bg-amber-50">Special Offers</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'orders:my_orders' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100">My Orders</a>
+                        <a href="{% url 'accounts:profile' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100">My Profile</a>
+                        {% if user.is_staff %}
+                            <a href="{% url 'dashboard:home' %}" class="px-3 py-2 rounded-lg bg-slate-900 text-white">Admin Dashboard</a>
+                        {% endif %}
+                        <form method="post" action="{% url 'accounts:logout' %}" class="col-span-2">
                             {% csrf_token %}
-                            <button type="submit" class="logout-link" title="লগআউট">লগআউট</button>
+                            <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 font-semibold">Logout</button>
                         </form>
-                    </div>
-                {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-emerald btn-sm">লগইন</a>
-                {% endif %}
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="px-3 py-2 rounded-lg hover:bg-slate-100">Login</a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </header>
 
-    <main class="container main-content">
-        {% if messages %}
-            <div class="messages" role="status" aria-live="polite">
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags|default:'info' }}">
-                        <span class="alert-left">
-                            {% if 'error' in message.tags %}
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                                </svg>
-                            {% else %}
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            {% endif %}
-                            <span>{{ message }}</span>
-                        </span>
-                        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
+    <!-- Flash Messages -->
+    {% if messages %}
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 space-y-2" role="status" aria-live="polite">
+            {% for message in messages %}
+                <div class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-sm
+                    {% if 'error' in message.tags %}bg-red-50 border-red-200 text-red-800
+                    {% elif 'warning' in message.tags %}bg-amber-50 border-amber-200 text-amber-800
+                    {% elif 'success' in message.tags %}bg-emerald-50 border-emerald-200 text-emerald-800
+                    {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+                    <span>{{ message }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-lg leading-none opacity-60 hover:opacity-100">&times;</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
 
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {% block content %}{% endblock %}
     </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div>
+                <a href="{% url 'books:home' %}" class="text-2xl font-extrabold text-white font-serif">Book<span class="text-emerald-400">Nest</span></a>
+                <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+                    Your trusted online bookstore for Bangla &amp; English literature, software engineering, academic textbooks, and collector editions delivered across Bangladesh.
+                </p>
+            </div>
+            <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-3">Quick Links</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="{% url 'books:home' %}" class="hover:text-emerald-400 transition">Home</a></li>
+                    <li><a href="{% url 'books:book_list' %}" class="hover:text-emerald-400 transition">Browse Catalog</a></li>
+                    <li><a href="{% url 'books:book_list' %}?offers=1" class="hover:text-emerald-400 transition">Special Offers</a></li>
+                    <li><a href="{% url 'cart:cart_detail' %}" class="hover:text-emerald-400 transition">Shopping Cart</a></li>
+                    <li><a href="{% url 'orders:my_orders' %}" class="hover:text-emerald-400 transition">Track Orders</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-3">Top Categories</h3>
+                <ul class="space-y-2 text-sm">
+                    {% for cat in nav_categories|slice:":5" %}
+                        <li><a href="{% url 'books:book_list' %}?category={{ cat.slug }}" class="hover:text-emerald-400 transition">{{ cat.name }}</a></li>
+                    {% empty %}
+                        <li class="text-slate-500">Fiction &amp; Non-Fiction</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-3">Payments &amp; Support</h3>
+                <p class="text-sm text-slate-400">Pay securely with SSLCommerz (Visa, MasterCard, bKash, Nagad, Rocket) or Cash on Delivery.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-xs font-semibold text-emerald-400">SSLCommerz</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300">Cash on Delivery</span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-xs font-semibold text-sky-300">bKash / Nagad</span>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+            &copy; {% now "Y" %} BookNest Online Bookstore. Built with Django, Tailwind CSS &amp; SSLCommerz.
+        </div>
+    </footer>
+
+    <script>
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        if (mobileBtn && mobileMenu) {
+            mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

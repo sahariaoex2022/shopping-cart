@@ -1,0 +1,103 @@
+{% load cart_tags %}
+<article class="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-emerald-200 transition-all duration-200 flex flex-col overflow-hidden">
+    <!-- Cover Image -->
+    <div class="relative aspect-[3/4] bg-slate-100 overflow-hidden">
+        <a href="{{ book.get_absolute_url }}" class="block w-full h-full">
+            {% if book.cover_image %}
+                <img
+                    src="{{ book.cover_image.url }}"
+                    alt="{{ book.title }}"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                >
+            {% else %}
+                <div class="w-full h-full bg-gradient-to-br from-emerald-700 via-teal-800 to-slate-900 p-5 flex flex-col justify-between text-white">
+                    <span class="text-[11px] uppercase tracking-widest text-emerald-200 font-semibold">
+                        {{ book.category.name|default:"BookNest Edition" }}
+                    </span>
+                    <div>
+                        <h3 class="font-serif text-lg font-bold leading-snug line-clamp-3">{{ book.title }}</h3>
+                        <p class="mt-2 text-xs text-emerald-100/80">{{ book.author.name }}</p>
+                    </div>
+                </div>
+            {% endif %}
+        </a>
+
+        <!-- Discount Badge -->
+        {% if book.has_discount %}
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-rose-600 text-white text-xs font-bold shadow">
+                -{{ book.discount_percentage }}%
+            </span>
+        {% elif book.is_featured %}
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-bold shadow">
+                Featured
+            </span>
+        {% endif %}
+
+        <!-- Wishlist Button -->
+        <form method="post" action="{% url 'books:toggle_wishlist' book.id %}" class="absolute top-3 right-3">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button
+                type="submit"
+                title="Toggle Wishlist"
+                class="w-8 h-8 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center transition
+                    {% if wishlisted_ids and book.id in wishlisted_ids %}text-rose-600{% else %}text-slate-500 hover:text-rose-600{% endif %}"
+            >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="{% if wishlisted_ids and book.id in wishlisted_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <!-- Book Body -->
+    <div class="p-4 flex-1 flex flex-col">
+        {% if book.category %}
+            <a href="{% url 'books:book_list' %}?category={{ book.category.slug }}" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 hover:underline">
+                {{ book.category.name }}
+            </a>
+        {% endif %}
+
+        <h3 class="mt-1 text-base font-bold text-slate-900 leading-snug line-clamp-2">
+            <a href="{{ book.get_absolute_url }}" class="hover:text-emerald-700 transition">{{ book.title }}</a>
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5 truncate">{{ book.author.name }}</p>
+
+        <!-- Price & Stock -->
+        <div class="mt-3 flex items-baseline justify-between gap-2">
+            <div class="flex items-baseline gap-2">
+                <span class="text-lg font-extrabold text-slate-900">{{ book.effective_price|taka }}</span>
+                {% if book.has_discount %}
+                    <span class="text-xs text-slate-400 line-through">{{ book.regular_price|taka }}</span>
+                {% endif %}
+            </div>
+            {% if book.stock == 0 %}
+                <span class="text-[11px] font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">Out of Stock</span>
+            {% elif book.stock <= 5 %}
+                <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">{{ book.stock }} left</span>
+            {% else %}
+                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">In Stock</span>
+            {% endif %}
+        </div>
+
+        <!-- Add to Cart -->
+        <form method="post" action="{% url 'cart:add_to_cart' book.id %}" class="mt-4 pt-3 border-t border-slate-100">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button
+                type="submit"
+                {% if book.stock == 0 %}disabled{% endif %}
+                class="w-full py-2 px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5
+                    {% if book.stock == 0 %}bg-slate-200 text-slate-500 cursor-not-allowed{% else %}bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm{% endif %}"
+            >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span>{% if book.stock == 0 %}Out of Stock{% else %}Add to Cart{% endif %}</span>
+            </button>
+        </form>
+    </div>
+</article>

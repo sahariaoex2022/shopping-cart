@@ -1,0 +1,67 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load cart_tags %}
+{% block title %}Orders — BookNest Admin{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-extrabold text-slate-900 mb-5">Order Management</h1>
+
+<form method="get" class="mb-5 flex flex-wrap gap-3">
+    <input type="search" name="q" value="{{ q }}" placeholder="Order #, customer, email, phone..." class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm flex-1 min-w-[200px]">
+    <select name="status" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm">
+        <option value="">All Order Statuses</option>
+        {% for code, label in status_choices %}
+            <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="payment" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm">
+        <option value="">All Payment Statuses</option>
+        {% for code, label in payment_choices %}
+            <option value="{{ code }}" {% if payment_filter == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Filter</button>
+</form>
+
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+    <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+                <th class="px-4 py-3">Order #</th>
+                <th class="px-4 py-3">Customer</th>
+                <th class="px-4 py-3">Method</th>
+                <th class="px-4 py-3">Payment</th>
+                <th class="px-4 py-3">Order Status</th>
+                <th class="px-4 py-3 text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            {% for order in orders %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3.5 font-bold">
+                        <a href="{% url 'dashboard:order_detail' order.order_number %}" class="text-emerald-700 hover:underline">{{ order.order_number }}</a>
+                        <div class="text-xs text-slate-400 font-normal">{{ order.created_at|date:"M d, Y H:i" }}</div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <div class="font-semibold text-slate-900">{{ order.customer_name }}</div>
+                        <div class="text-xs text-slate-500">{{ order.phone }} &middot; {{ order.district }}</div>
+                    </td>
+                    <td class="px-4 py-3.5 text-xs">{{ order.get_payment_method_display }}</td>
+                    <td class="px-4 py-3.5">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {% if order.payment_status == 'PAID' %}bg-emerald-100 text-emerald-800{% elif order.payment_status == 'FAILED' %}bg-red-100 text-red-700{% else %}bg-slate-100 text-slate-700{% endif %}">
+                            {{ order.get_payment_status_display }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {% if order.status == 'DELIVERED' %}bg-emerald-100 text-emerald-800{% elif order.status == 'CANCELLED' %}bg-red-100 text-red-700{% else %}bg-blue-100 text-blue-800{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3.5 text-right font-extrabold">{{ order.total_amount|taka }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No orders match your filters.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

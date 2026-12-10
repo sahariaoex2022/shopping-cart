@@ -1,0 +1,40 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Categories — BookNest Admin{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between gap-4 mb-6">
+    <h1 class="text-2xl font-extrabold text-slate-900">Categories</h1>
+    <a href="{% url 'dashboard:category_create' %}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">+ Add Category</a>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+    <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+                <th class="px-5 py-3">Name</th>
+                <th class="px-5 py-3">Slug</th>
+                <th class="px-5 py-3">Books</th>
+                <th class="px-5 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            {% for cat in categories %}
+                <tr>
+                    <td class="px-5 py-3.5 font-bold text-slate-900">{{ cat.name }}</td>
+                    <td class="px-5 py-3.5 font-mono text-xs text-slate-500">{{ cat.slug }}</td>
+                    <td class="px-5 py-3.5">{{ cat.book_count }}</td>
+                    <td class="px-5 py-3.5 text-right space-x-3">
+                        <a href="{% url 'dashboard:category_edit' cat.pk %}" class="font-semibold text-emerald-700 hover:underline">Edit</a>
+                        <form method="post" action="{% url 'dashboard:category_delete' cat.pk %}" class="inline" onsubmit="return confirm('Delete this category?');">
+                            {% csrf_token %}
+                            <button type="submit" class="font-semibold text-red-600 hover:underline">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="px-5 py-8 text-center text-slate-400">No categories yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

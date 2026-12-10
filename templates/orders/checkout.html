@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% load cart_tags %}
+
+{% block title %}Checkout — BookNest{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <nav class="text-xs text-slate-500 mb-1 flex items-center gap-1.5">
+        <a href="{% url 'books:home' %}" class="hover:text-emerald-600">Home</a>
+        <span>&rsaquo;</span>
+        <a href="{% url 'cart:cart_detail' %}" class="hover:text-emerald-600">Cart</a>
+        <span>&rsaquo;</span>
+        <span class="text-slate-700 font-medium">Checkout</span>
+    </nav>
+    <h1 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900">Secure Checkout</h1>
+</div>
+
+<form method="post" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    {% csrf_token %}
+
+    <!-- Left: Customer & Shipping Form -->
+    <div class="lg:col-span-7 space-y-6">
+        {% if saved_addresses %}
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <h2 class="text-sm font-bold text-slate-900 mb-3">Quick Fill from Saved Addresses</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {% for addr in saved_addresses %}
+                        <button
+                            type="button"
+                            onclick="fillAddress('{{ addr.full_name|escapejs }}', '{{ addr.email|escapejs }}', '{{ addr.phone|escapejs }}', '{{ addr.district|escapejs }}', '{{ addr.address_line|escapejs }}')"
+                            class="text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition text-xs"
+                        >
+                            <div class="font-bold text-slate-900">{{ addr.label }} {% if addr.is_default %}<span class="text-emerald-600">(Default)</span>{% endif %}</div>
+                            <div class="text-slate-600 mt-0.5">{{ addr.full_name }} &middot; {{ addr.phone }}</div>
+                            <div class="text-slate-500 truncate">{{ addr.address_line }}, {{ addr.district }}</div>
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h2 class="text-lg font-bold text-slate-900">Shipping Information</h2>
+
+            {% if form.errors %}
+                <div class="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
+                    Please review the highlighted fields below.
+                </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                    {{ form.customer_name }}
+                    {% if form.customer_name.errors %}<p class="text-xs text-red-600 mt-1">{{ form.customer_name.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<p class="text-xs text-red-600 mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}<p class="text-xs text-red-600 mt-1">{{ form.phone.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">District / City *</label>
+                    {{ form.district }}
+                    <p class="text-[11px] text-slate-500 mt-1">Inside Dhaka: ৳ {{ inside_dhaka_fee }} &middot; Outside Dhaka: ৳ {{ outside_dhaka_fee }}</p>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Full Shipping Address *</label>
+                {{ form.shipping_address }}
+                {% if form.shipping_address.errors %}<p class="text-xs text-red-600 mt-1">{{ form.shipping_address.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Order Notes (Optional)</label>
+                {{ form.order_notes }}
+            </div>
+
+            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer pt-1">
+                {{ form.save_address }}
+                <span>Save this shipping address to my account</span>
+            </label>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h2 class="text-lg font-bold text-slate-900">Payment Method</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 cursor-pointer transition">
+                    <input type="radio" name="payment_method" value="SSLCOMMERZ" {% if form.payment_method.value == 'SSLCOMMERZ' or not form.payment_method.value %}checked{% endif %} class="mt-1 text-emerald-600 focus:ring-emerald-500">
+                    <div>
+                        <span class="block text-sm font-bold text-slate-900">SSLCommerz Online Pay</span>
+                        <span class="block text-xs text-slate-500 mt-0.5">Visa, MasterCard, bKash, Nagad, Rocket &amp; Internet Banking (Sandbox)</span>
+                    </div>
+                </label>
+
+                <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 cursor-pointer transition">
+                    <input type="radio" name="payment_method" value="COD" {% if form.payment_method.value == 'COD' %}checked{% endif %} class="mt-1 text-emerald-600 focus:ring-emerald-500">
+                    <div>
+                        <span class="block text-sm font-bold text-slate-900">Cash on Delivery</span>
+                        <span class="block text-xs text-slate-500 mt-0.5">Pay with cash when your books arrive at your doorstep.</span>
+                    </div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Order Summary -->
+    <aside class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm sticky top-24">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">Order Summary</h2>
+
+        <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto pr-1 mb-4">
+            {% for item in items %}
+                <div class="py-3 flex items-center justify-between gap-3 text-sm">
+                    <div class="min-w-0">
+                        <div class="font-semibold text-slate-900 truncate">{{ item.book.title }}</div>
+                        <div class="text-xs text-slate-500">Qty {{ item.quantity }} &times; {{ item.unit_price|taka }}</div>
+                    </div>
+                    <strong class="text-slate-900 shrink-0">{{ item.subtotal|taka }}</strong>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="space-y-2.5 text-sm border-t border-slate-200 pt-4">
+            <div class="flex justify-between text-slate-600">
+                <span>Subtotal</span>
+                <strong class="text-slate-900">{{ subtotal|taka }}</strong>
+            </div>
+            {% if discount_amount > 0 %}
+                <div class="flex justify-between text-emerald-700">
+                    <span>Coupon ({{ coupon.code }})</span>
+                    <strong>-{{ discount_amount|taka }}</strong>
+                </div>
+            {% endif %}
+            <div class="flex justify-between text-slate-600">
+                <span>Delivery Charge</span>
+                <strong id="deliveryChargeDisplay" class="text-slate-900">
+                    {% if delivery_charge == 0 %}Free{% else %}{{ delivery_charge|taka }}{% endif %}
+                </strong>
+            </div>
+        </div>
+
+        <hr class="my-4 border-slate-200">
+
+        <div class="flex items-center justify-between mb-5">
+            <span class="text-base font-bold text-slate-900">Total Payable</span>
+            <span id="grandTotalDisplay" class="text-2xl font-extrabold text-emerald-700">{{ grand_total|taka }}</span>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
+            Confirm &amp; Place Order &rarr;
+        </button>
+
+        <p class="mt-3 text-center text-xs text-slate-400">
+            All prices, stock, and SSLCommerz transactions are validated on our server.
+        </p>
+    </aside>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const netSubtotal = parseFloat("{{ net_subtotal }}");
+    const insideDhaka = parseFloat("{{ inside_dhaka_fee }}");
+    const outsideDhaka = parseFloat("{{ outside_dhaka_fee }}");
+    const freeThreshold = parseFloat("{{ free_shipping_threshold }}");
+
+    function updateTotals() {
+        const districtEl = document.getElementById('id_district');
+        if (!districtEl) return;
+        let delivery = 0;
+        if (netSubtotal < freeThreshold) {
+            delivery = districtEl.value === 'Dhaka' ? insideDhaka : outsideDhaka;
+        }
+        const total = netSubtotal + delivery;
+        const deliveryEl = document.getElementById('deliveryChargeDisplay');
+        const totalEl = document.getElementById('grandTotalDisplay');
+        if (deliveryEl) deliveryEl.textContent = delivery === 0 ? 'Free' : `৳ ${delivery.toLocaleString()}`;
+        if (totalEl) totalEl.textContent = `৳ ${total.toLocaleString(undefined, { minimumFractionDigits: total % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function fillAddress(name, email, phone, district, addressLine) {
+        document.getElementById('id_customer_name').value = name;
+        if (email) document.getElementById('id_email').value = email;
+        document.getElementById('id_phone').value = phone;
+        document.getElementById('id_district').value = district;
+        document.getElementById('id_shipping_address').value = addressLine;
+        updateTotals();
+    }
+
+    const districtSelect = document.getElementById('id_district');
+    if (districtSelect) {
+        districtSelect.addEventListener('change', updateTotals);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% load cart_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice {{ order.order_number }} — BookNest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body class="bg-slate-100 py-8 px-4 text-slate-800">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-lg p-8 sm:p-10">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6 mb-6">
+            <div>
+                <h1 class="text-3xl font-extrabold text-slate-900">Book<span class="text-emerald-600">Nest</span></h1>
+                <p class="text-xs text-slate-500 mt-1">Online Bookstore &amp; Order Management Platform</p>
+            </div>
+            <div class="text-right text-sm">
+                <div class="font-bold text-slate-900">INVOICE</div>
+                <div class="font-mono text-xs text-slate-600 mt-0.5">{{ order.order_number }}</div>
+                <div class="text-xs text-slate-500">{{ order.created_at|date:"M d, Y" }}</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8 text-sm">
+            <div>
+                <h2 class="text-xs font-bold uppercase text-slate-400 mb-1">Billed &amp; Shipped To</h2>
+                <div class="font-bold text-slate-900">{{ order.customer_name }}</div>
+                <div>{{ order.shipping_address }}, {{ order.district }}</div>
+                <div>{{ order.phone }} &middot; {{ order.email }}</div>
+            </div>
+            <div class="sm:text-right">
+                <h2 class="text-xs font-bold uppercase text-slate-400 mb-1">Payment Info</h2>
+                <div>Method: <strong>{{ order.get_payment_method_display }}</strong></div>
+                <div>Payment Status: <strong>{{ order.get_payment_status_display }}</strong></div>
+                <div>Order Status: <strong>{{ order.get_status_display }}</strong></div>
+            </div>
+        </div>
+
+        <table class="w-full text-sm border-collapse mb-6">
+            <thead>
+                <tr class="border-b-2 border-slate-200 text-left text-xs uppercase text-slate-500">
+                    <th class="py-2">Book</th>
+                    <th class="py-2 text-right">Unit Price</th>
+                    <th class="py-2 text-right">Qty</th>
+                    <th class="py-2 text-right">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for item in order.items.all %}
+                    <tr>
+                        <td class="py-3">
+                            <div class="font-semibold text-slate-900">{{ item.book_title }}</div>
+                            <div class="text-xs text-slate-500">{{ item.book_author }}</div>
+                        </td>
+                        <td class="py-3 text-right">{{ item.unit_price|taka }}</td>
+                        <td class="py-3 text-right">{{ item.quantity }}</td>
+                        <td class="py-3 text-right font-semibold">{{ item.subtotal|taka }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="ml-auto max-w-xs space-y-1.5 text-sm">
+            <div class="flex justify-between"><span>Subtotal</span><strong>{{ order.subtotal|taka }}</strong></div>
+            {% if order.discount_amount > 0 %}
+                <div class="flex justify-between text-emerald-700"><span>Discount</span><strong>-{{ order.discount_amount|taka }}</strong></div>
+            {% endif %}
+            <div class="flex justify-between"><span>Delivery Charge</span><strong>{{ order.delivery_charge|taka }}</strong></div>
+            <div class="flex justify-between text-base font-extrabold pt-2 border-t border-slate-200">
+                <span>Grand Total</span>
+                <span class="text-emerald-700">{{ order.total_amount|taka }}</span>
+            </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-slate-200 flex items-center justify-between no-print">
+            <a href="{% url 'orders:order_detail' order.order_number %}" class="text-sm font-semibold text-slate-600 hover:underline">&larr; Back to Order</a>
+            <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+                Print / Save as PDF
+            </button>
+        </div>
+    </div>
+</body>
+</html>

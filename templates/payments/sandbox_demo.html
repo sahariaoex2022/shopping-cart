@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load cart_tags %}
+
+{% block title %}SSLCommerz Sandbox Simulator — BookNest{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+    <div class="bg-slate-900 text-white p-6">
+        <span class="inline-block px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider">
+            SSLCommerz Local Sandbox Demo
+        </span>
+        <h1 class="text-2xl font-extrabold mt-2">SSLCommerz Payment Gateway</h1>
+        <p class="text-xs text-slate-300 mt-1">
+            Add <code>SSLCOMMERZ_STORE_ID</code> &amp; <code>SSLCOMMERZ_STORE_PASSWD</code> to <code>.env</code> to connect directly to the live SSLCommerz Sandbox hosted page.
+        </p>
+    </div>
+
+    <div class="p-6 space-y-5">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm space-y-2">
+            <div class="flex justify-between"><span class="text-slate-500">Order Number</span><strong>{{ order.order_number }}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Transaction ID</span><code class="font-mono text-xs">{{ payment.transaction_id }}</code></div>
+            <div class="flex justify-between"><span class="text-slate-500">Customer</span><span>{{ order.customer_name }}</span></div>
+            <div class="flex justify-between text-base pt-2 border-t border-slate-200">
+                <span class="font-bold text-slate-900">Amount Payable</span>
+                <strong class="text-emerald-700 text-lg">{{ payment.amount|taka }}</strong>
+            </div>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed">
+            Choose a simulated gateway outcome below. Selecting <strong>Simulate Payment Success</strong> posts a signed <code>val_id</code> to <code>/payments/sslcommerz/success/</code> where our Django backend validates the transaction ID, amount, and currency before marking the order as Paid.
+        </p>
+
+        <div class="space-y-3">
+            <form method="post" action="{% url 'payments:sslcommerz_success' %}">
+                <input type="hidden" name="tran_id" value="{{ payment.transaction_id }}">
+                <input type="hidden" name="val_id" value="{{ demo_val_id }}">
+                <input type="hidden" name="amount" value="{{ payment.amount }}">
+                <input type="hidden" name="currency" value="{{ payment.currency }}">
+                <input type="hidden" name="card_type" value="VISA-SSLCOMMERZ-SANDBOX">
+                <input type="hidden" name="sandbox_demo" value="1">
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+                    &#10003; Simulate Payment Success (Server-Side Validated)
+                </button>
+            </form>
+
+            <div class="grid grid-cols-2 gap-3">
+                <form method="post" action="{% url 'payments:sslcommerz_fail' %}">
+                    <input type="hidden" name="tran_id" value="{{ payment.transaction_id }}">
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-xs transition">
+                        Simulate Failed Payment
+                    </button>
+                </form>
+
+                <form method="post" action="{% url 'payments:sslcommerz_cancel' %}">
+                    <input type="hidden" name="tran_id" value="{{ payment.transaction_id }}">
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold text-xs transition">
+                        Cancel Payment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

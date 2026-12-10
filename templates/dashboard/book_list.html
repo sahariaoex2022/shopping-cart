@@ -1,0 +1,75 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load cart_tags %}
+{% block title %}Books — BookNest Admin{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <h1 class="text-2xl font-extrabold text-slate-900">Book Inventory</h1>
+    <a href="{% url 'dashboard:book_create' %}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">+ Add Book</a>
+</div>
+
+<form method="get" class="mb-5 flex flex-wrap gap-3">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search title, author, ISBN..." class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm flex-1 min-w-[200px]">
+    <select name="stock" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm">
+        <option value="">All Stock Levels</option>
+        <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>Low Stock (1-5)</option>
+        <option value="out" {% if stock_filter == 'out' %}selected{% endif %}>Out of Stock (0)</option>
+    </select>
+    <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Filter</button>
+</form>
+
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+    <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+                <th class="px-4 py-3">Book</th>
+                <th class="px-4 py-3">Category</th>
+                <th class="px-4 py-3">Pricing</th>
+                <th class="px-4 py-3">Stock</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            {% for book in books %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+                            {% if book.cover_image %}
+                                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="w-10 h-14 rounded-lg object-cover border border-slate-200 shrink-0">
+                            {% endif %}
+                            <div>
+                                <div class="font-bold text-slate-900">{{ book.title }}</div>
+                                <div class="text-xs text-slate-500">{{ book.author.name }} {% if book.isbn %}&middot; ISBN {{ book.isbn }}{% endif %}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-xs">{{ book.category.name|default:"—" }}</td>
+                    <td class="px-4 py-3">
+                        <div class="font-bold text-slate-900">{{ book.effective_price|taka }}</div>
+                        {% if book.has_discount %}
+                            <div class="text-xs text-slate-400 line-through">{{ book.regular_price|taka }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
+                            {% if book.stock == 0 %}bg-red-100 text-red-700
+                            {% elif book.stock <= 5 %}bg-amber-100 text-amber-800
+                            {% else %}bg-emerald-100 text-emerald-800{% endif %}">
+                            {{ book.stock }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
+                        <a href="{% url 'dashboard:book_edit' book.pk %}" class="font-semibold text-emerald-700 hover:underline">Edit</a>
+                        <form method="post" action="{% url 'dashboard:book_delete' book.pk %}" class="inline" onsubmit="return confirm('Delete this book permanently?');">
+                            {% csrf_token %}
+                            <button type="submit" class="font-semibold text-red-600 hover:underline">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">No books found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
